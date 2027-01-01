@@ -85,7 +85,7 @@ export function Hero() {
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
-          className="font-serif text-[clamp(2.6rem,8vw,7rem)] leading-[0.95] tracking-[-0.03em] max-w-5xl hang-punct"
+          className="font-serif text-[clamp(2.6rem,8vw,7rem)] leading-[1.04] tracking-[-0.03em] max-w-5xl hang-punct"
         >
           <AnimatedWords text="Full stack engineering," className="gold-leaf" delay={0.1} />
           <br />
