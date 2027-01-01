@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import { motion, AnimatePresence, useInView as useMotionInView, useReducedMotion } from "framer-motion";
+import { motion, AnimatePresence, useInView as useMotionInView } from "framer-motion";
 import { Filter } from "lucide-react";
 import { Section, SectionHeading } from "./Section";
 import { SKILLS } from "@/data/portfolio";
@@ -81,11 +81,15 @@ export function Skills() {
                   role="button"
                   tabIndex={0}
                   aria-expanded={expandedSkill === skill.name}
-                  className={`relative border rounded-lg p-4 text-center cursor-pointer transition-all duration-300
+                  className={`skill-card relative border rounded-lg p-4 text-center cursor-pointer transition-all duration-300
                     ${categoryBgColors[skill.category] || "bg-secondary border-border"}
                     ${hoveredSkill === skill.name ? "scale-105 shadow-lg" : ""}
                     ${hoveredSkill && hoveredSkill !== skill.name ? "opacity-40" : "opacity-100"}
                   `}>
+                  <span
+                    aria-hidden="true"
+                    className="skill-connector absolute inset-x-3 bottom-0 h-px origin-left bg-primary pointer-events-none"
+                  />
                   {skill.level === maxLevel && (
                     <div className="absolute top-2 right-2">
                       <span className="relative flex h-2 w-2">

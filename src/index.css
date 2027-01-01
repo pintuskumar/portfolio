@@ -658,6 +658,28 @@ html[data-motion-paused="true"] .hero-orb {
   animation: git-line-pulse 4s ease-in-out infinite;
 }
 
+/* ─── Skill card connector ───────────────────────────────────────── */
+.skill-connector {
+  transform: scaleX(0);
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.skill-card:focus-visible .skill-connector {
+  transform: scaleX(1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .skill-card:hover .skill-connector {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skill-connector {
+    transition-duration: 0s;
+  }
+}
+
 /* ─── Skill progress gradient with shimmer ───────────────────────── */
 .skill-progress-shimmer {
   background: linear-gradient(90deg, hsl(var(--primary)), hsl(var(--primary) / 0.7));
@@ -1031,22 +1053,18 @@ html[data-motion-paused="true"] *::after,
   background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--accent)), hsl(var(--terminal-purple)));
 }
 
-/* Achievement shimmer */
-.achievement-shimmer {
+/* One-time achievement sheen; motion is driven by transform and opacity. */
+.achievement-sheen {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    hsl(var(--primary) / 0.15) 50%,
+    hsl(var(--primary) / 0.08) 24%,
+    hsl(var(--primary-glow) / 0.42) 50%,
+    hsl(var(--primary) / 0.08) 76%,
     transparent 100%
   );
-  animation: shimmer 1.5s ease-in-out infinite;
-  pointer-events: none;
+  will-change: transform, opacity;
 }
-
-.achievement-card:hover .achievement-shimmer {
-  animation: shimmer 0.8s ease-in-out;
-}
-
 
 /* ─── Signature: Page-edge vignette (~8% softness, responsive) ───── */
 .page-vignette {
