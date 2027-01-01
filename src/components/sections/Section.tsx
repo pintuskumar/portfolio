@@ -1,5 +1,6 @@
 import { useRef, useState, useEffect } from "react";
-import { motion, useInView as useMotionInView } from "framer-motion";
+import { motion, useInView as useMotionInView, useReducedMotion } from "framer-motion";
+import { EASE } from "@/lib/motion";
 
 function TypedPrompt({ text, isInView }: { text: string; isInView: boolean }) {
   const [displayed, setDisplayed] = useState("");
@@ -97,8 +98,17 @@ export function SectionHeading({
   meta?: string;
   className?: string;
 }) {
-  // split title so only `accent` gets gradient treatment
-  const parts = accent && title.includes(accent) ? title.split(accent) : null;
+  const reduced = useReducedMotion();
+  const accentStart = accent ? title.indexOf(accent) : -1;
+  const accentEnd = accentStart >= 0 && accent ? accentStart + accent.length : -1;
+  const words = Array.from(title.matchAll(/\S+/g)).map((match) => {
+    const start = match.index ?? 0;
+    const end = start + match[0].length;
+    return {
+      text: match[0],
+      accent: accentStart < 0 || (start >= accentStart && end <= accentEnd),
+    };
+  });
 
   return (
     <motion.div
@@ -136,26 +146,34 @@ export function SectionHeading({
         </motion.div>
       </div>
       <motion.h2
+        aria-label={title}
         variants={{
-          hidden: { opacity: 0, y: 18, letterSpacing: "0.02em" },
-          visible: {
-            opacity: 1,
-            y: 0,
-            letterSpacing: "-0.005em",
-            transition: { duration: 0.75, ease: [0.22, 1, 0.36, 1] },
-          },
+          hidden: {},
+          visible: { transition: { staggerChildren: reduced ? 0 : 0.06 } },
         }}
         className="font-serif text-4xl md:text-5xl font-normal text-balance leading-[1.05]"
       >
-        {parts ? (
-          <>
-            {parts[0]}
-            <span className="gradient-text">{accent}</span>
-            {parts[1]}
-          </>
-        ) : (
-          <span className="gradient-text">{title}</span>
-        )}
+        {words.map((word, index) => (
+          <span
+            key={`${word.text}-${index}`}
+            aria-hidden="true"
+            className="mr-[0.22em] inline-block overflow-hidden align-bottom last:mr-0"
+          >
+            <motion.span
+              className={`inline-block ${word.accent ? "gradient-text" : ""}`}
+              variants={{
+                hidden: { opacity: 0, y: reduced ? 0 : "0.6em" },
+                visible: {
+                  opacity: 1,
+                  y: 0,
+                  transition: { duration: reduced ? 0.18 : 0.65, ease: EASE },
+                },
+              }}
+            >
+              {word.text}
+            </motion.span>
+          </span>
+        ))}
       </motion.h2>
       {meta && (
         <motion.p

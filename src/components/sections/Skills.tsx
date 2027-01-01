@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import { motion, AnimatePresence, useInView as useMotionInView } from "framer-motion";
+import { motion, AnimatePresence, useInView as useMotionInView, useReducedMotion } from "framer-motion";
 import { Filter } from "lucide-react";
 import { Section, SectionHeading } from "./Section";
 import { SKILLS } from "@/data/portfolio";

@@ -1185,6 +1185,6 @@ html[data-motion-paused="true"] *::after,
   z-index: 5;
   height: auto;
 }
-@media (prefers-reduced-motion: reduce) {
+@media (max-width: 767px), (prefers-reduced-motion: reduce) {
   .section-heading-sticky { position: static; }
 }

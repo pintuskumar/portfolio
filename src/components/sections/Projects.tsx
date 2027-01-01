@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { Code, Star, ExternalLink, Github, Filter, ArrowUpRight, BookOpen } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -66,32 +66,80 @@ function ProjectDetailModal({ project, open, onClose }: { project: typeof PROJEC
   );
 }
 
-const categoryGlowColors: Record<string, string> = {
-  Web: "hover:shadow-[0_0_25px_hsl(var(--terminal-cyan)/0.15)]",
-  Python: "hover:shadow-[0_0_25px_hsl(var(--terminal-yellow)/0.15)]",
-  Data: "hover:shadow-[0_0_25px_hsl(var(--terminal-purple)/0.15)]",
-  AI: "hover:shadow-[0_0_25px_hsl(var(--primary)/0.18)]",
-};
+function ProjectMedia({
+  project,
+  index,
+  isLeadStory,
+  gradient,
+  revealed,
+  onReveal,
+}: {
+  project: (typeof PROJECTS)[number];
+  index: number;
+  isLeadStory: boolean;
+  gradient: string;
+  revealed: boolean;
+  onReveal: () => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "end start"],
+  });
+  const mediaY = useTransform(scrollYProgress, [0, 1], [-14, 14]);
+  const indexY = useTransform(scrollYProgress, [0, 1], [18, -18]);
+  const indexOpacity = useTransform(scrollYProgress, [0, 0.5, 1], [0.18, 0.72, 0.18]);
 
-const categoryBorderColors: Record<string, string> = {
-  Web: "hover:border-terminal-cyan/40",
-  Python: "hover:border-terminal-yellow/40",
-  Data: "hover:border-terminal-purple/40",
-  AI: "hover:border-primary/50",
-};
+  return (
+    <motion.div
+      ref={ref}
+      className={`relative overflow-hidden ${isLeadStory ? "min-h-[220px] md:w-2/5" : "h-28"} bg-gradient-to-br from-secondary to-muted`}
+      initial={reduced || revealed ? false : { opacity: 0, clipPath: "inset(0 0 100% 0)" }}
+      whileInView={{ opacity: 1, clipPath: "inset(0 0 0% 0)" }}
+      viewport={viewportOnce}
+      onViewportEnter={onReveal}
+      transition={{ duration: reduced ? 0.18 : DUR.enter, ease: EASE }}
+    >
+      <motion.div
+        aria-hidden="true"
+        className={`absolute -inset-4 bg-gradient-to-br ${gradient}`}
+        style={{ y: reduced ? 0 : mediaY }}
+      >
+        <div className="dot-grid absolute inset-0 opacity-40" />
+      </motion.div>
+      <motion.span
+        aria-hidden="true"
+        className="absolute right-4 top-2 font-serif text-5xl tabular-nums text-foreground/10 md:text-6xl"
+        style={{
+          y: reduced ? 0 : indexY,
+          opacity: reduced ? 0.38 : indexOpacity,
+        }}
+      >
+        {String(index + 1).padStart(2, "0")}
+      </motion.span>
+      <div className="absolute bottom-3 left-4 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground/70">
+        <span className="h-1.5 w-1.5 rounded-full bg-primary/60" />
+        {project.category}
+      </div>
+      <div className="absolute right-3 top-3 opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-within:opacity-100">
+        <ArrowUpRight size={18} className="text-primary" />
+      </div>
+      {isLeadStory && (
+        <div className="absolute left-4 top-3 font-serif text-xs italic text-primary/80">
+          Lead story
+        </div>
+      )}
+    </motion.div>
+  );
+}
 
 export function Projects() {
-  const reduced = useReducedMotion();
   const revealedProjects = useRef(new Set<string>());
   const [activeFilter, setActiveFilter] = useState("All");
   const [selectedProject, setSelectedProject] = useState<typeof PROJECTS[0] | null>(null);
   const projectCategories = ["All", ...Array.from(new Set(PROJECTS.map(p => p.category)))];
 
-  const categoryGradients: Record<string, string> = {
-    Web: "from-terminal-cyan/5 to-terminal-blue/5",
-    Python: "from-terminal-yellow/5 to-terminal-green/5",
-    Data: "from-terminal-purple/5 to-terminal-red/5",
-  };
   const categoryHeaderGradients: Record<string, string> = {
     Web: "from-terminal-cyan/20 to-terminal-blue/10",
     Python: "from-terminal-yellow/20 to-terminal-green/10",
@@ -147,28 +195,14 @@ export function Projects() {
                   <article
                     className={`h-full border border-border/80 rounded-lg bg-card flex flex-col overflow-hidden transition-[border-color,box-shadow] duration-700 ease-out hover:border-primary/40 hover:shadow-[0_0_60px_hsl(var(--primary)/0.08),0_20px_60px_-20px_hsl(0_0%_0%/0.6)] ${isLeadStory ? "md:flex-row" : ""}`}
                   >
-                    <motion.div
-                      className={`relative ken-burns ${isLeadStory ? "md:w-2/5 min-h-[220px]" : "h-28"} bg-gradient-to-br from-secondary to-muted`}
-                      initial={reduced || revealedProjects.current.has(p.slug) ? false : { opacity: 0, clipPath: "inset(0 0 100% 0)" }}
-                      whileInView={{ opacity: 1, clipPath: "inset(0 0 0% 0)" }}
-                      viewport={viewportOnce}
-                      onViewportEnter={() => revealedProjects.current.add(p.slug)}
-                      transition={{ duration: reduced ? 0 : DUR.enter, ease: EASE }}
-                    >
-                      <div className="absolute inset-0 dot-grid opacity-40" />
-                      <div className="absolute bottom-3 left-4 flex items-center gap-2 font-mono text-[10px] tracking-[0.18em] uppercase text-muted-foreground/70">
-                        <span className="w-1.5 h-1.5 rounded-full bg-primary/60" />
-                        {p.category}
-                      </div>
-                      <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-500">
-                        <ArrowUpRight size={18} className="text-primary" />
-                      </div>
-                      {isLeadStory && (
-                        <div className="absolute top-3 left-4 font-serif italic text-xs text-primary/80">
-                          Lead story
-                        </div>
-                      )}
-                    </motion.div>
+                    <ProjectMedia
+                      project={p}
+                      index={i}
+                      isLeadStory={isLeadStory}
+                      gradient={categoryHeaderGradients[p.category] ?? "from-primary/15 to-secondary/10"}
+                      revealed={revealedProjects.current.has(p.slug)}
+                      onReveal={() => revealedProjects.current.add(p.slug)}
+                    />
 
                     <div className={`hairline-gold ${isLeadStory ? "hidden md:block md:w-px md:h-auto" : ""}`}
                       style={isLeadStory ? { background: "linear-gradient(to bottom, transparent, hsl(var(--primary)/0.5), transparent)" } : undefined} />
