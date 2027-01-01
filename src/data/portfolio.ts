@@ -28,7 +28,7 @@ export const PROFILE = {
   about: "Full Stack Software Developer with 3.5 years of experience building scalable web applications using React, TypeScript, Node.js, and PostgreSQL. Skilled in API design, secure authentication (OAuth 2.0/JWT), cloud deployment, and performance optimization for production systems across healthcare, logistics, e-commerce, and security domains.",
   followers: "3K",
   connections: "500+",
-  projects: 13,
+  projects: 8,
 };
 
 export const EDUCATION = [
