@@ -16,7 +16,7 @@ export function Blog() {
     <Section id="blog">
       <div className="max-w-4xl mx-auto">
         <SectionHeading
-          number="06"
+          number="05"
           eyebrow="blog"
           title="writing & notes"
           accent="writing"

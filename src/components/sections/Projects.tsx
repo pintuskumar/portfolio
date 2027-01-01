@@ -153,7 +153,7 @@ export function Projects() {
       <div className="max-w-5xl mx-auto">
         <span className="section-label">Selected Work</span>
         <SectionHeading
-          number="05"
+          number="06"
           eyebrow="projects"
           title="selected work"
           accent="selected"
