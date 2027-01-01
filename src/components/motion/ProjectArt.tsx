@@ -2,7 +2,7 @@
 export function ProjectArt({ slug }: { slug: string }) {
   const gold = "#c9a227";
   const teal = "#2dd4bf";
-  const dim = "rgba(200,200,200,0.35)";
+  const dim = "rgba(220,220,220,0.65)";
   const common = {
     fill: "none",
     strokeLinecap: "round" as const,
@@ -88,7 +88,7 @@ export function ProjectArt({ slug }: { slug: string }) {
     ),
   };
   return (
-    <svg viewBox="0 0 260 170" aria-hidden="true" className="absolute inset-0 m-auto h-full w-full max-w-[300px] opacity-90">
+    <svg viewBox="0 0 260 170" aria-hidden="true" className="absolute inset-0 m-auto h-[86%] w-[92%] max-w-[340px]">
       {scenes[slug] ?? scenes.claimcheck}
     </svg>
   );
