@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useInView, useReducedMotion } from "framer-motion";
 import { Send, Linkedin, Github } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,6 +12,30 @@ import { Reveal } from "@/components/motion/Reveal";
 import { track } from "@/lib/analytics";
 
 const STORAGE_KEY = "portfolio_contact_visitor";
+
+function TerminalCommand() {
+  const ref = useRef<HTMLParagraphElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-80px" });
+  const reduce = useReducedMotion();
+  const full = "$ mail --to pintu";
+  const [text, setText] = useState(reduce ? full : "");
+  useEffect(() => {
+    if (reduce) { setText(full); return; }
+    if (!inView) return;
+    let i = 0;
+    const id = setInterval(() => {
+      i += 1;
+      setText(full.slice(0, i));
+      if (i >= full.length) clearInterval(id);
+    }, 55);
+    return () => clearInterval(id);
+  }, [inView, reduce]);
+  return (
+    <p ref={ref} aria-label={full} className="font-mono text-xs text-terminal-green mb-4">
+      <span aria-hidden="true">{text}<span className="animate-pulse">▌</span></span>
+    </p>
+  );
+}
 
 export function Contact() {
   const [submitted, setSubmitted] = useState(false);
@@ -126,6 +150,7 @@ export function Contact() {
             accent="talk"
             meta="mail -s 'hello'"
           />
+          <TerminalCommand />
 
           <Reveal delay={0.08}>
             <AnimatePresence mode="wait">

@@ -22,6 +22,7 @@ import { LoadingScreen } from "@/components/LoadingScreen";
 import WordmarkIntro from "@/components/WordmarkIntro";
 
 import PullQuote from "@/components/sections/PullQuote";
+import { RepoUniverse } from "@/components/motion/RepoUniverse";
 
 // Lazy-loaded below-the-fold sections
 const Blog = lazy(() => import("@/components/sections/Blog").then(m => ({ default: m.Blog })));
@@ -221,6 +222,16 @@ export default function Index() {
         <Experience />
         <SectionDivider label="achievements" />
         <Achievements />
+
+        <section aria-label="Repository universe" className="relative overflow-hidden py-16">
+          <RepoUniverse />
+          <div className="relative mx-auto max-w-5xl px-6 text-center pointer-events-none">
+            <p className="font-mono text-[10px] tracking-[0.3em] uppercase text-primary/80">repository universe</p>
+            <p className="font-serif italic text-xl md:text-2xl text-foreground/90 mt-3">
+              Commits, skills and shipped products — one connected graph.
+            </p>
+          </div>
+        </section>
 
         <Suspense fallback={<LazyFallback />}>
           <SectionDivider label="blog" />

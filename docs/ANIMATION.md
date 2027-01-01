@@ -104,3 +104,6 @@ Use `Reveal` for standalone content that has no existing in-view controller. Cur
 - Gate pointer effects to fine pointers.
 - Use `viewportOnce` for one-time reveals and cap stagger delays.
 - Import new motion values from `src/lib/motion.ts` instead of adding literal curves, durations, or duplicate variants.
+
+## Phase 1-3 (1 Jan 2027)
+Phase 1 Kiro sol: cursor MotionValues, hero portrait clip-path wipe, Magnetic CTAs, project panel reveals, focus/reduced-motion audit. Phase 2 Kiro sol (throttled at Skills): Experience scroll-drawn git graph, Projects parallax, heading reveals. Phase 3 Muse (Kiro throttled): RepoUniverse canvas, footer git line draw, contact terminal typewriter.

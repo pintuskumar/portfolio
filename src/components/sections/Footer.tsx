@@ -36,6 +36,12 @@ export function Footer() {
         <div className="max-w-5xl mx-auto">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
             <div>
+              <svg aria-hidden="true" className="mb-1 h-6 w-40" viewBox="0 0 160 24" fill="none">
+                <motion.path d="M2 18 C40 18 60 4 96 6 C124 8 140 12 156 12" stroke="hsl(var(--primary))" strokeWidth="1.5"
+                  initial={{ pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true }} transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }} />
+                <motion.circle cx="156" cy="12" r="3" fill="hsl(var(--primary))"
+                  initial={{ scale: 0, opacity: 0 }} whileInView={{ scale: 1, opacity: 1 }} viewport={{ once: true }} transition={{ delay: 1.1, type: "spring", stiffness: 380, damping: 20 }} />
+              </svg>
               <div className="font-mono text-lg font-bold text-primary mb-2"><span className="text-terminal-green">~/</span>pk</div>
               <p className="font-mono text-xs text-muted-foreground">Full Stack Developer · Software Engineer</p>
             </div>
