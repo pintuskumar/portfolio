@@ -2,7 +2,8 @@ import { useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ExternalLink, X } from "lucide-react";
 import { Section, SectionHeading } from "./Section";
-import { BLOG_POSTS, fadeUp } from "@/data/portfolio";
+import { BLOG_POSTS } from "@/data/portfolio";
+import { Reveal } from "@/components/motion/Reveal";
 import { Button } from "@/components/ui/button";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
 
@@ -24,13 +25,11 @@ export function Blog() {
 
         <div className="grid gap-4 sm:grid-cols-2">
           {BLOG_POSTS.map((post, i) => (
-            <motion.div
-              key={i}
-              variants={fadeUp}
-              custom={i + 1}
-              className="group terminal-window terminal-window-hover block relative overflow-hidden cursor-pointer"
-              onClick={() => setPreviewIndex(i)}
-            >
+            <Reveal key={post.title} delay={Math.min(i * 0.08, 0.32)} className="h-full">
+              <div
+                className="group terminal-window terminal-window-hover block relative overflow-hidden cursor-pointer h-full"
+                onClick={() => setPreviewIndex(i)}
+              >
               <div className="terminal-header">
                 <div className="terminal-dot terminal-dot-red" />
                 <div className="terminal-dot terminal-dot-yellow" />
@@ -57,7 +56,8 @@ export function Blog() {
               <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-border/30">
                 <div className="h-full w-0 group-hover:w-full bg-gradient-to-r from-primary to-accent transition-all duration-[1.5s] ease-out" />
               </div>
-            </motion.div>
+              </div>
+            </Reveal>
           ))}
         </div>
       </div>

@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { fadeUp } from "@/data/portfolio";
+import { fadeUp } from "@/lib/motion";
 
 // Module-level: generate exactly once per page load, not per mount.
 const HEATMAP_DATA = (() => {

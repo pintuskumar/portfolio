@@ -5,7 +5,8 @@ import { Code, Star, ExternalLink, Github, Filter, ArrowUpRight, BookOpen } from
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Section, SectionHeading } from "./Section";
-import { PROJECTS, fadeUp } from "@/data/portfolio";
+import { PROJECTS } from "@/data/portfolio";
+import { fadeUp, SPRING_INDICATOR } from "@/lib/motion";
 import { track } from "@/lib/analytics";
 import { TiltCard } from "@/components/motion/TiltCard";
 
@@ -119,7 +120,7 @@ export function Projects() {
               }`}>
               {activeFilter === cat && (
                 <motion.span layoutId="project-filter-pill" className="absolute inset-0 bg-primary/10 rounded"
-                  transition={{ type: "spring", stiffness: 380, damping: 32 }} />
+                  transition={SPRING_INDICATOR} />
               )}
               <span className="relative">{cat === "All" ? <><Filter size={10} className="inline mr-1" />all</> : cat.toLowerCase()}</span>
             </motion.button>

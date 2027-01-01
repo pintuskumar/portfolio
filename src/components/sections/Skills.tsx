@@ -2,7 +2,8 @@ import { useState, useRef } from "react";
 import { motion, AnimatePresence, useInView as useMotionInView } from "framer-motion";
 import { Filter } from "lucide-react";
 import { Section, SectionHeading } from "./Section";
-import { SKILLS, fadeUp, stagger } from "@/data/portfolio";
+import { SKILLS } from "@/data/portfolio";
+import { fadeUp, stagger } from "@/lib/motion";
 import { SkillRadarChart } from "./SkillRadarChart";
 
 export function Skills() {

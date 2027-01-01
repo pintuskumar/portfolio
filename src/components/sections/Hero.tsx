@@ -8,7 +8,7 @@ import { useCountUp } from "@/hooks/useCountUp";
 import { track } from "@/lib/analytics";
 import { Button } from "@/components/ui/button";
 import { AnimatedWords } from "@/components/motion/AnimatedWords";
-import { EASE } from "@/lib/motion";
+import { EASE, SPRING_HERO_EXIT, SPRING_SOFT } from "@/lib/motion";
 
 function SocialProofBar() {
   const ref = useRef(null);
@@ -49,11 +49,11 @@ export function Hero() {
     offset: ["start end", "end start"],
   });
   const portraitRaw = useTransform(scrollYProgress, [0, 1], [28, -28]);
-  const portraitY = useSpring(portraitRaw, { stiffness: 90, damping: 22, mass: 0.6 });
+  const portraitY = useSpring(portraitRaw, SPRING_SOFT);
   // Hero exit: content scales/fades as it scrolls away.
   const heroRef = useRef<HTMLElement>(null);
   const { scrollYProgress: heroProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
-  const heroScale = useSpring(useTransform(heroProgress, [0, 1], [1, 0.94]), { stiffness: 90, damping: 24 });
+  const heroScale = useSpring(useTransform(heroProgress, [0, 1], [1, 0.94]), SPRING_HERO_EXIT);
   const heroOpacity = useTransform(heroProgress, [0, 0.85], [1, 0.25]);
 
   return (
@@ -71,7 +71,7 @@ export function Hero() {
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.8, ease: EASE }}
           className="flex items-center gap-4 mb-6"
         >
           <span className="font-mono text-[10px] tracking-[0.28em] uppercase text-primary/80">
@@ -84,7 +84,7 @@ export function Hero() {
         <motion.h1
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
+          transition={{ duration: 0.9, ease: EASE, delay: 0.1 }}
           className="font-serif text-[clamp(2.6rem,8vw,7rem)] leading-[1.04] tracking-[-0.03em] max-w-5xl hang-punct"
         >
           <AnimatedWords text="Full stack engineering," className="gold-leaf" delay={0.1} />
@@ -97,7 +97,7 @@ export function Hero() {
         <motion.p
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.35 }}
+          transition={{ duration: 0.8, ease: EASE, delay: 0.35 }}
           className="mt-5 max-w-2xl font-sans text-base md:text-lg text-muted-foreground leading-relaxed"
         >
           Full Stack Software Developer in Andheri, Mumbai — 3.5 years building
@@ -110,7 +110,7 @@ export function Hero() {
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.5 }}
+            transition={{ duration: 0.9, ease: EASE, delay: 0.5 }}
             className="flex-1 w-full order-2 md:order-1"
           >
             <div className="terminal-window terminal-window-hover relative">
@@ -165,7 +165,7 @@ export function Hero() {
             ref={portraitRef}
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1, ease: [0.22, 1, 0.36, 1], delay: 0.3 }}
+            transition={{ duration: 1, ease: EASE, delay: 0.3 }}
             className="flex-shrink-0 order-1 md:order-2 mx-auto md:mx-0"
             style={{ y: portraitY, willChange: "transform" }}
           >

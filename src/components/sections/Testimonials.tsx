@@ -3,7 +3,8 @@ import { motion } from "framer-motion";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import useEmblaCarousel from "embla-carousel-react";
 import { Section, SectionHeading } from "./Section";
-import { TESTIMONIALS, fadeUp } from "@/data/portfolio";
+import { TESTIMONIALS } from "@/data/portfolio";
+import { Reveal } from "@/components/motion/Reveal";
 
 export function Testimonials() {
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true, align: "start", slidesToScroll: 1 });
@@ -53,7 +54,11 @@ export function Testimonials() {
           <div ref={emblaRef} className="overflow-hidden">
             <div className="flex -ml-4">
               {TESTIMONIALS.map((t, i) => (
-                <div key={i} className="flex-shrink-0 w-full sm:w-1/2 lg:w-1/3 pl-4">
+                <Reveal
+                  key={`${t.name}-${i}`}
+                  delay={Math.min(i * 0.08, 0.24)}
+                  className="flex-shrink-0 w-full sm:w-1/2 lg:w-1/3 pl-4"
+                >
                   <div className={`border rounded-lg p-5 bg-card h-full flex flex-col transition-all duration-300 hover:shadow-[0_8px_30px_hsl(var(--primary)/0.06)] border-l-[3px] group bg-gradient-to-br from-card to-card hover:from-card hover:to-primary/[0.02] ${
                     selectedIndex === i
                       ? "border-primary/40 border-l-primary/60 shadow-[0_0_20px_hsl(var(--primary)/0.08)]"
@@ -83,7 +88,7 @@ export function Testimonials() {
                       </div>
                     </div>
                   </div>
-                </div>
+                </Reveal>
               ))}
             </div>
           </div>

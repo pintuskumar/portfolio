@@ -5,6 +5,8 @@ export const EASE = [0.22, 1, 0.36, 1] as const;
 export const DUR = { micro: 0.18, enter: 0.55, page: 0.35 } as const;
 export const SPRING = { type: "spring", stiffness: 300, damping: 28 } as const;
 export const SPRING_SOFT = { type: "spring", stiffness: 90, damping: 22, mass: 0.6 } as const;
+export const SPRING_HERO_EXIT = { type: "spring", stiffness: 90, damping: 24 } as const;
+export const SPRING_INDICATOR = { type: "spring", stiffness: 380, damping: 32 } as const;
 
 export const fadeUp: Variants = {
   hidden: { opacity: 0, y: 24 },

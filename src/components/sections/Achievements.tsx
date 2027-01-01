@@ -1,7 +1,8 @@
 import { motion } from "framer-motion";
 import { BadgeCheck } from "lucide-react";
 import { Section, SectionHeading } from "./Section";
-import { ACHIEVEMENTS, fadeUp } from "@/data/portfolio";
+import { ACHIEVEMENTS } from "@/data/portfolio";
+import { SPRING, stagger, staggerItem, viewportOnce } from "@/lib/motion";
 
 export function Achievements() {
   return (
@@ -15,7 +16,13 @@ export function Achievements() {
           meta="cat ~/.achievements"
         />
 
-        <motion.div variants={fadeUp} custom={1} className="terminal-window terminal-window-hover">
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={viewportOnce}
+          variants={stagger}
+          className="terminal-window terminal-window-hover"
+        >
           <div className="terminal-header">
             <div className="terminal-dot terminal-dot-red" />
             <div className="terminal-dot terminal-dot-yellow" />
@@ -25,11 +32,13 @@ export function Achievements() {
           <div className="p-4 font-mono text-xs">
             <div className="text-muted-foreground mb-3">$ ls -la ~/.achievements/</div>
             <div className="grid gap-2">
-              {ACHIEVEMENTS.map((ach, i) => (
-                <motion.div key={i}
-                  initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }} transition={{ delay: i * 0.1, duration: 0.4 }}
-                  className="achievement-card flex items-center gap-3 p-3 rounded border border-border bg-secondary/30 hover:border-primary/30 hover:bg-primary/5 transition-all group relative overflow-hidden">
+              {ACHIEVEMENTS.map((ach) => (
+                <motion.div
+                  key={ach.title}
+                  variants={staggerItem}
+                  whileHover={{ y: -3, transition: SPRING }}
+                  className="achievement-card flex items-center gap-3 p-3 rounded border border-border bg-secondary/30 hover:border-primary/30 hover:bg-primary/5 transition-all group relative overflow-hidden"
+                >
                   <div className="relative">
                     <ach.icon size={16} className="text-accent flex-shrink-0 group-hover:text-primary transition-all duration-300 group-hover:scale-125" />
                     <div className="achievement-shimmer absolute inset-0 -inset-x-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />

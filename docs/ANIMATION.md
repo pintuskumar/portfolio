@@ -1,61 +1,106 @@
 # Animation system
 
-All motion uses `framer-motion`. Shared values live in `src/lib/motion.ts`; reusable pieces live in `src/components/motion/`.
+The portfolio uses `framer-motion` 12 for component motion and CSS for decorative effects. Shared values live in `src/lib/motion.ts`; reusable motion components live in `src/components/motion/`.
+
+## Rules
+
+- Import reusable curves, durations, springs, variants, and viewport settings from `src/lib/motion.ts`.
+- Animate `transform` and `opacity` for Framer Motion entrances and interactions. Keep visual color, border, and shadow changes in CSS.
+- Use one reveal controller per element. Do not wrap a component that already owns `initial`/`whileInView` behavior.
+- Scroll reveals play once and use capped 0.08s item delays.
+- Keep press feedback at `scale: 0.97` and indicator motion on the shared indicator spring.
+- Respect the global reduced-motion setting and use `useReducedMotion()` where an effect needs an explicit transform-free fallback.
 
 ## Tokens (`src/lib/motion.ts`)
 
 | Token | Value | Use |
 |---|---|---|
 | `EASE` | `[0.22, 1, 0.36, 1]` | Default ease-out curve for entrances |
-| `DUR.micro` | `0.18s` | Small UI feedback (not imported anywhere yet) |
+| `DUR.micro` | `0.18s` | Small UI feedback, including the Navbar command palette |
 | `DUR.enter` | `0.55s` | Element entrances (`fadeUp`, `staggerItem`, `Reveal`) |
 | `DUR.page` | `0.35s` | Route transitions in `App.tsx` |
-| `SPRING` | stiffness 300, damping 28 | Snappy interactive springs (not imported yet) |
-| `SPRING_SOFT` | stiffness 90, damping 22, mass 0.6 | Soft scroll-linked motion (not imported; Hero inlines the same values) |
+| `SPRING` | stiffness 300, damping 28 | Snappy interaction motion, including Achievement hover lift |
+| `SPRING_SOFT` | stiffness 90, damping 22, mass 0.6 | Soft scroll-linked portrait motion |
+| `SPRING_HERO_EXIT` | stiffness 90, damping 24 | Hero exit scale smoothing |
+| `SPRING_INDICATOR` | stiffness 380, damping 32 | Shared-layout active indicators and filter pills |
 
 Variants and viewport config:
 
-- `fadeUp`: opacity 0 → 1, y 24 → 0, `DUR.enter`, `EASE`. Takes a `custom` index `i` and delays by `i * 0.08s`.
-- `stagger` / `staggerItem`: parent staggers children by 0.08s after a 0.08s delay; each item fades up 24px.
-- `viewportOnce`: `{ once: true, amount: 0.2, margin: "-10% 0px" }`. Scroll reveals play once.
+- `fadeUp`: opacity 0 → 1, y 24 → 0, `DUR.enter`, `EASE`. Its `custom` index delays by `i * 0.08s`.
+- `stagger`: starts child reveals after 0.08s and staggers them by 0.08s.
+- `staggerItem`: opacity 0 → 1 and y 24 → 0 with `DUR.enter` and `EASE`.
+- `viewportOnce`: `{ once: true, amount: 0.2, margin: "-10% 0px" }`.
 
-Note: `src/data/portfolio.ts` still exports an older `fadeUp` (y 40, 0.6s, ease `[0.25, 0.4, 0.25, 1]`) and `stagger` (0.1s). `Projects.tsx` imports `fadeUp` from there, not from `lib/motion`.
+`src/data/portfolio.ts` re-exports `fadeUp` and `stagger` from `src/lib/motion.ts` for backward compatibility. Components must import motion values directly from `src/lib/motion.ts`; portfolio data is no longer a second motion source.
 
 ## Components (`src/components/motion/`)
 
-- `Reveal`: wraps children, fades up by `y` (default 24px) on scroll into view with `viewportOnce`, `DUR.enter`, `EASE`. Props: `delay`, `y`, `className`. Under reduced motion it fades only (y = 0).
-- `AnimatedWords`: masked word-by-word rise. Each word starts at `y: 110%`, `rotate: 4` and settles over 0.85s, staggered 0.09s per word, plus `delay`. The wrapper keeps the full text in `aria-label`; the animated words are `aria-hidden`. Under reduced motion it renders plain text.
-- `TiltCard`: pointer tilt up to 6deg on both axes (spring stiffness 200, damping 20, perspective 900) and a 320px radial spotlight in `--primary` at 10% that follows the cursor and shows on `group-hover`. Also lifts `y: -4` on hover and scales to 0.99 on tap. Tilt only runs for `(pointer: fine)`; mouse leave resets to center. Under reduced motion, tilt, lift and tap scale are all off.
+### `Reveal`
 
-## Hero (`src/components/sections/Hero.tsx`)
+`Reveal` wraps content in a one-time in-view fade-up using `viewportOnce`, `DUR.enter`, and `EASE`. Props are `delay`, `y`, and `className`. When reduced motion is requested, it keeps the opacity transition and sets the starting y offset to zero.
 
-- Entrance: eyebrow, headline, intro paragraph and terminal column fade up 8-16px on mount with ease `[0.22, 1, 0.36, 1]` (inlined, same as `EASE`), delays 0 / 0.1 / 0.35 / 0.5s.
-- Headline: three `AnimatedWords` runs with delays 0.1, 0.45 and 0.65s.
-- Portrait: scales 0.96 → 1 over 1s (delay 0.3s), then scroll parallax from +28px to -28px, smoothed by a spring matching `SPRING_SOFT` values.
-- Exit: as the hero scrolls away, content scales 1 → 0.94 (spring stiffness 90, damping 24) and opacity drops 1 → 0.25.
-- Background glow and orb move with `useParallax()` at 0.1x and -0.15x scroll speed.
-- Social chips stagger in 0.12s apart after a 3.6s delay (after the terminal lines), with `y: -2` hover and 0.97 tap.
-- Social proof counters use `useCountUp` once the bar is in view.
+Use `Reveal` for standalone content that has no existing in-view controller. Current section uses include:
 
-## Projects (`src/components/sections/Projects.tsx`)
+- Blog cards, with delays capped at 0.32s.
+- Testimonial slides, with delays capped at 0.24s.
+- The Contact form/success region and social links.
 
-- Filter buttons: `y: -1` hover, 0.96 tap. The active pill slides between buttons via `layoutId="project-filter-pill"` (spring stiffness 380, damping 32).
-- Grid: `AnimatePresence mode="popLayout" initial={false}`. Cards enter with opacity 0 → 1, y 16 → 0 over 0.7s; delay is `i * 0.08s` capped at 0.4s. Cards exit to opacity 0, y 8.
-- Each card is wrapped in `TiltCard`. Border and shadow changes on hover are CSS transitions (700ms).
+`SectionHeading` is not wrapped in `Reveal` because it already owns a staggered `whileInView` reveal.
+
+### `AnimatedWords`
+
+`AnimatedWords` provides the Hero's masked word-by-word rise. It keeps the full text in `aria-label`, hides animated fragments from assistive technology, and renders plain text when reduced motion is requested.
+
+### `TiltCard`
+
+`TiltCard` provides pointer tilt, spotlight tracking, hover lift, and tap feedback for project cards. Pointer tracking runs only for a fine pointer. Reduced motion disables tilt, lift, and tap scale.
+
+## Section behavior
+
+### Hero (`src/components/sections/Hero.tsx`)
+
+- Entrance elements use the shared `EASE` token with their existing editorial timings.
+- The portrait uses `SPRING_SOFT`; the Hero exit scale uses `SPRING_HERO_EXIT` so both scroll-linked effects retain their intended damping.
+- Social chips stagger after the terminal sequence and use `scale: 0.97` press feedback.
+- Social proof counters start once their bar enters the viewport.
+
+### Projects (`src/components/sections/Projects.tsx`)
+
+- The filter controls use the shared `fadeUp` variant.
+- The active filter pill moves through `layoutId="project-filter-pill"` with `SPRING_INDICATOR`.
+- Filtered cards use `AnimatePresence mode="popLayout"`; item delays remain capped at 0.4s.
+- Each project card retains its `TiltCard` interaction.
+
+### Achievements (`src/components/sections/Achievements.tsx`)
+
+- The terminal panel is the one-time `initial="hidden"` / `whileInView="visible"` stagger controller.
+- Achievement cards use `staggerItem`.
+- Cards lift 3px on hover with `SPRING`.
+
+### Navbar (`src/components/sections/Navbar.tsx`)
+
+- Desktop and mobile active indicators use `layoutId` and `SPRING_INDICATOR` (stiffness 380, damping 32).
+- Navbar links and buttons use `whileTap={{ scale: 0.97 }}`.
+- The Navbar entrance uses `DUR.enter` and `EASE`; the command palette uses `DUR.micro`.
+
+### Blog, Testimonials, and Contact
+
+- Their `SectionHeading` instances keep their existing internal `whileInView` animation.
+- Blog cards and Testimonial slides use `Reveal` because they did not own a working in-view controller.
+- Contact uses one `Reveal` around the form/success state region, so the `AnimatePresence mode="wait"` state swap remains separate from the scroll reveal. Social links use a second `Reveal`.
 
 ## Reduced motion
 
-- `App.tsx` wraps the app in `<MotionConfig reducedMotion="user">`, so framer-motion drops transform and layout animation when the OS asks for reduced motion.
-- `Reveal`, `AnimatedWords` and `TiltCard` also check `useReducedMotion()` explicitly (see above).
-- Non-framer code checks `matchMedia("(prefers-reduced-motion: reduce)")`: `useParallax` (no scroll listener), `useCountUp`, `CursorCompanion`, `LoadingScreen`, `WordmarkIntro`, `pages/Index.tsx`.
-- CSS animations have `@media (prefers-reduced-motion: reduce)` overrides in `src/index.css`.
+- `App.tsx` wraps the app in `<MotionConfig reducedMotion="user">`.
+- `Reveal`, `AnimatedWords`, and `TiltCard` also use `useReducedMotion()` for explicit fallbacks.
+- Non-Framer effects check `prefers-reduced-motion` where needed, including `useParallax`, `useCountUp`, `CursorCompanion`, `LoadingScreen`, `WordmarkIntro`, and `pages/Index.tsx`.
+- CSS animation fallbacks live under `@media (prefers-reduced-motion: reduce)` in `src/index.css`.
 
-## Performance rules
+## Performance checklist
 
-- Animate `transform` and `opacity` with framer-motion. Colors, borders and shadows use CSS transitions. The one exception is the `TiltCard` spotlight, which updates a `background` gradient from motion values.
-- Drive continuous motion with motion values (`useScroll`, `useMotionValue`, `useTransform`, `useSpring`) so it bypasses React renders.
-- Where a scroll listener is needed (`useParallax`), it is passive, throttled with `requestAnimationFrame`, and skips updates under 1px.
-- Use `will-change: transform` only on elements that move continuously (portrait, animated words).
-- Scroll reveals play once (`viewportOnce`). Cap stagger delays (Projects caps at 0.4s).
-- Gate pointer effects to `(pointer: fine)` so touch devices skip them.
-- Import new values from `src/lib/motion.ts` instead of inlining curves or durations.
+- Prefer `transform` and `opacity` for motion.
+- Drive continuous motion with motion values (`useScroll`, `useMotionValue`, `useTransform`, `useSpring`) instead of React state.
+- Use `will-change: transform` only for continuously moving elements.
+- Gate pointer effects to fine pointers.
+- Use `viewportOnce` for one-time reveals and cap stagger delays.
+- Import new motion values from `src/lib/motion.ts` instead of adding literal curves, durations, or duplicate variants.

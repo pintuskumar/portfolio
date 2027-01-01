@@ -7,7 +7,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Section, SectionHeading } from "./Section";
-import { PROFILE, fadeUp } from "@/data/portfolio";
+import { PROFILE } from "@/data/portfolio";
+import { Reveal } from "@/components/motion/Reveal";
 import { track } from "@/lib/analytics";
 
 const STORAGE_KEY = "portfolio_contact_visitor";
@@ -126,7 +127,8 @@ export function Contact() {
             meta="mail -s 'hello'"
           />
 
-          <AnimatePresence mode="wait">
+          <Reveal delay={0.08}>
+            <AnimatePresence mode="wait">
             {submitted ? (
               <motion.div key="success" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="terminal-window relative overflow-hidden">
                 <div className="confetti-container">
@@ -150,7 +152,7 @@ export function Contact() {
                 </div>
               </motion.div>
             ) : (
-              <motion.div key="form" variants={fadeUp} custom={1} className={`terminal-window terminal-window-hover transition-shadow duration-300 ${focusMode ? "shadow-[0_0_60px_hsl(var(--primary)/0.1)] border-primary/30" : ""}`}>
+              <motion.div key="form" className={`terminal-window terminal-window-hover transition-shadow duration-300 ${focusMode ? "shadow-[0_0_60px_hsl(var(--primary)/0.1)] border-primary/30" : ""}`}>
                 <div className="terminal-header">
                   <div className="terminal-dot terminal-dot-red" /><div className="terminal-dot terminal-dot-yellow" /><div className="terminal-dot terminal-dot-green" />
                   <span className="text-xs text-muted-foreground font-mono ml-2">compose — new message</span>
@@ -224,16 +226,17 @@ export function Contact() {
                 </form>
               </motion.div>
             )}
-          </AnimatePresence>
+            </AnimatePresence>
+          </Reveal>
 
-          <motion.div variants={fadeUp} custom={3} className="mt-6 flex justify-center gap-6">
+          <Reveal delay={0.16} className="mt-6 flex justify-center gap-6">
             <a href={PROFILE.linkedin} target="_blank" rel="noreferrer"
               onClick={() => track("social_click", { network: "linkedin", surface: "contact" })}
               className="flex items-center gap-2 font-mono text-xs text-muted-foreground hover:text-primary transition-colors"><Linkedin size={14} /> linkedin</a>
             <a href={PROFILE.github} target="_blank" rel="noreferrer"
               onClick={() => track("social_click", { network: "github", surface: "contact" })}
               className="flex items-center gap-2 font-mono text-xs text-muted-foreground hover:text-foreground transition-colors"><Github size={14} /> github</a>
-          </motion.div>
+          </Reveal>
         </div>
       </div>
     </Section>

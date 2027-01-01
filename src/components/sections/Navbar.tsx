@@ -7,6 +7,7 @@ import { NAV_LINKS, PROFILE } from "@/data/portfolio";
 import { useActiveSection } from "@/hooks/useActiveSection";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { track } from "@/lib/analytics";
+import { DUR, EASE, SPRING_INDICATOR } from "@/lib/motion";
 
 const PALETTE_ITEMS = [
   ...NAV_LINKS.map(l => ({ type: "nav" as const, label: `cd ~/${l.label}`, href: l.href, key: l.key })),
@@ -31,8 +32,6 @@ export function Navbar({ theme, toggleTheme }: { theme: "dark" | "light"; toggle
   const [search, setSearch] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
   const active = useActiveSection();
-  const navRef = useRef<HTMLDivElement>(null);
-  const [underlineStyle, setUnderlineStyle] = useState({ left: 0, width: 0, opacity: 0 });
   const closeCmd = useCallback(() => setCmdOpen(false), []);
   const cmdTrapRef = useFocusTrap<HTMLDivElement>(cmdOpen, closeCmd);
 
@@ -48,18 +47,6 @@ export function Navbar({ theme, toggleTheme }: { theme: "dark" | "light"; toggle
     window.addEventListener("scroll", h, { passive: true });
     return () => window.removeEventListener("scroll", h);
   }, []);
-
-  useEffect(() => {
-    if (!navRef.current) return;
-    const activeEl = navRef.current.querySelector(`a[href="${active}"]`) as HTMLElement | null;
-    if (activeEl) {
-      const navRect = navRef.current.getBoundingClientRect();
-      const elRect = activeEl.getBoundingClientRect();
-      setUnderlineStyle({ left: elRect.left - navRect.left, width: elRect.width, opacity: 1 });
-    } else {
-      setUnderlineStyle(s => ({ ...s, opacity: 0 }));
-    }
-  }, [active]);
 
   useEffect(() => {
     if (cmdOpen) {
@@ -109,7 +96,7 @@ export function Navbar({ theme, toggleTheme }: { theme: "dark" | "light"; toggle
   return (
     <>
       <motion.nav
-        initial={{ y: -80 }} animate={{ y: 0 }} transition={{ duration: 0.5, ease: "easeOut" }}
+        initial={{ y: -80 }} animate={{ y: 0 }} transition={{ duration: DUR.enter, ease: EASE }}
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
           scrolled
             ? "bg-background/80 backdrop-blur-2xl border-b border-primary/10 shadow-[0_4px_30px_hsl(var(--primary)/0.05)]"
@@ -117,46 +104,52 @@ export function Navbar({ theme, toggleTheme }: { theme: "dark" | "light"; toggle
         }`}
       >
         <div className="max-w-6xl mx-auto flex items-center justify-between px-6 py-3">
-          <a href="#" className="font-mono text-lg font-bold text-primary">
+          <motion.a href="#" whileTap={{ scale: 0.97 }} className="font-mono text-lg font-bold text-primary">
             <span className="text-terminal-green">~/</span>pk
-          </a>
-          <div className="hidden md:flex items-center gap-1 relative" ref={navRef}>
+          </motion.a>
+          <div className="hidden md:flex items-center gap-1 relative">
             {NAV_LINKS.map((l) => (
-              <a key={l.href} href={l.href}
-                className={`font-serif italic text-sm px-3 py-1.5 rounded transition-all duration-200 lowercase ${
+              <motion.a
+                key={l.href}
+                href={l.href}
+                whileTap={{ scale: 0.97 }}
+                className={`relative font-serif italic text-sm px-3 py-1.5 rounded transition-colors duration-200 lowercase ${
                   active === l.href ? "text-primary" : "text-muted-foreground hover:text-foreground"
-                }`}>
+                }`}
+              >
                 {t(`nav.${l.label}`, l.label)}
-              </a>
+                {active === l.href && (
+                  <motion.span
+                    layoutId="desktopNavIndicator"
+                    className="absolute inset-x-0 bottom-0 h-[2px] bg-primary rounded-full"
+                    transition={SPRING_INDICATOR}
+                  />
+                )}
+              </motion.a>
             ))}
-            <motion.div
-              className="absolute bottom-0 h-[2px] bg-primary rounded-full"
-              animate={underlineStyle}
-              transition={{ type: "spring", stiffness: 400, damping: 30 }}
-            />
           </div>
           <div className="hidden md:flex items-center gap-2">
-            <button onClick={toggleLang} className="flex items-center gap-1 px-2 py-1.5 rounded border border-border text-muted-foreground hover:text-foreground hover:border-primary/30 transition-colors font-mono text-[11px]" aria-label={t("nav.language")} title={t("nav.language")}>
+            <motion.button whileTap={{ scale: 0.97 }} onClick={toggleLang} className="flex items-center gap-1 px-2 py-1.5 rounded border border-border text-muted-foreground hover:text-foreground hover:border-primary/30 transition-colors font-mono text-[11px]" aria-label={t("nav.language")} title={t("nav.language")}>
               <Languages size={12} /><span>{langLabel}</span>
-            </button>
-            <button onClick={toggleTheme} className="p-2 rounded border border-border text-muted-foreground hover:text-foreground hover:border-primary/30 transition-colors" aria-label={t("nav.toggleTheme")}>
+            </motion.button>
+            <motion.button whileTap={{ scale: 0.97 }} onClick={toggleTheme} className="p-2 rounded border border-border text-muted-foreground hover:text-foreground hover:border-primary/30 transition-colors" aria-label={t("nav.toggleTheme")}>
               {theme === "dark" ? <Sun size={14} /> : <Moon size={14} />}
-            </button>
-            <button onClick={() => setCmdOpen(true)} className="flex items-center gap-2 px-3 py-1.5 rounded border border-border text-xs text-muted-foreground hover:text-foreground hover:border-primary/30 transition-colors font-mono" aria-label="Open navigation palette">
+            </motion.button>
+            <motion.button whileTap={{ scale: 0.97 }} onClick={() => setCmdOpen(true)} className="flex items-center gap-2 px-3 py-1.5 rounded border border-border text-xs text-muted-foreground hover:text-foreground hover:border-primary/30 transition-colors font-mono" aria-label="Open navigation palette">
               <Search size={12} /><span>{t("nav.navigate")}</span>
               <kbd className="ml-2 px-1.5 py-0.5 rounded bg-secondary text-[10px] border border-border">/</kbd>
-            </button>
+            </motion.button>
           </div>
           <div className="md:hidden flex items-center gap-2">
-            <button onClick={toggleLang} className="px-2 py-1.5 rounded border border-border text-muted-foreground hover:text-foreground transition-colors font-mono text-[11px]" aria-label={t("nav.language")}>
+            <motion.button whileTap={{ scale: 0.97 }} onClick={toggleLang} className="px-2 py-1.5 rounded border border-border text-muted-foreground hover:text-foreground transition-colors font-mono text-[11px]" aria-label={t("nav.language")}>
               {langLabel}
-            </button>
-            <button onClick={toggleTheme} className="p-2 rounded border border-border text-muted-foreground hover:text-foreground transition-colors" aria-label={t("nav.toggleTheme")}>
+            </motion.button>
+            <motion.button whileTap={{ scale: 0.97 }} onClick={toggleTheme} className="p-2 rounded border border-border text-muted-foreground hover:text-foreground transition-colors" aria-label={t("nav.toggleTheme")}>
               {theme === "dark" ? <Sun size={14} /> : <Moon size={14} />}
-            </button>
+            </motion.button>
             <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
               <SheetTrigger asChild>
-                <button className="text-foreground p-1" aria-label="Open menu"><Menu size={20} /></button>
+                <motion.button whileTap={{ scale: 0.97 }} className="text-foreground p-1" aria-label="Open menu"><Menu size={20} /></motion.button>
               </SheetTrigger>
               <SheetContent side="right" className="w-72 bg-card border-border">
                 <SheetHeader>
@@ -166,25 +159,25 @@ export function Navbar({ theme, toggleTheme }: { theme: "dark" | "light"; toggle
                 </SheetHeader>
                 <div className="mt-6 space-y-1">
                   {NAV_LINKS.map((l) => (
-                    <a key={l.href} href={l.href} onClick={() => setMobileOpen(false)}
+                    <motion.a whileTap={{ scale: 0.97 }} key={l.href} href={l.href} onClick={() => setMobileOpen(false)}
                       className={`flex items-center justify-between px-3 py-3 rounded text-sm font-mono transition-colors ${
                         active === l.href ? "text-primary bg-primary/10" : "text-foreground hover:bg-primary/5 hover:text-primary"
                       }`}>
                       <span><span className="text-terminal-green mr-2">❯</span>{l.label}</span>
                       <kbd className="text-[10px] text-muted-foreground border border-border rounded px-1.5 py-0.5">{l.key}</kbd>
-                    </a>
+                    </motion.a>
                   ))}
                 </div>
                 <div className="border-t border-border mt-4 pt-4 space-y-3 px-3">
-                  <a href={PROFILE.linkedin} target="_blank" rel="noreferrer"
+                  <motion.a whileTap={{ scale: 0.97 }} href={PROFILE.linkedin} target="_blank" rel="noreferrer"
                     onClick={() => track("social_click", { network: "linkedin", surface: "mobile_menu" })}
-                    className="flex items-center gap-2 font-mono text-xs text-muted-foreground hover:text-primary transition-colors"><Linkedin size={14} /> LinkedIn</a>
-                  <a href={PROFILE.github} target="_blank" rel="noreferrer"
+                    className="flex items-center gap-2 font-mono text-xs text-muted-foreground hover:text-primary transition-colors"><Linkedin size={14} /> LinkedIn</motion.a>
+                  <motion.a whileTap={{ scale: 0.97 }} href={PROFILE.github} target="_blank" rel="noreferrer"
                     onClick={() => track("social_click", { network: "github", surface: "mobile_menu" })}
-                    className="flex items-center gap-2 font-mono text-xs text-muted-foreground hover:text-foreground transition-colors"><Github size={14} /> GitHub</a>
-                  <a href="https://drive.google.com/file/d/1ZiNEgeE7038a4815wQosh7-aEIdzkUlz/view?usp=drivesdk" download
+                    className="flex items-center gap-2 font-mono text-xs text-muted-foreground hover:text-foreground transition-colors"><Github size={14} /> GitHub</motion.a>
+                  <motion.a whileTap={{ scale: 0.97 }} href="https://drive.google.com/file/d/1ZiNEgeE7038a4815wQosh7-aEIdzkUlz/view?usp=drivesdk" download
                     onClick={() => track("resume_download", { surface: "mobile_menu" })}
-                    className="flex items-center gap-2 font-mono text-xs text-accent hover:text-accent/80 transition-colors"><Download size={14} /> Resume</a>
+                    className="flex items-center gap-2 font-mono text-xs text-accent hover:text-accent/80 transition-colors"><Download size={14} /> Resume</motion.a>
                 </div>
               </SheetContent>
             </Sheet>
@@ -198,14 +191,15 @@ export function Navbar({ theme, toggleTheme }: { theme: "dark" | "light"; toggle
           {BOTTOM_NAV_ITEMS.map((item) => {
             const isActive = active === item.href;
             return (
-              <a
+              <motion.a
                 key={item.href}
                 href={item.href}
+                whileTap={{ scale: 0.97 }}
                 onClick={(e) => {
                   e.preventDefault();
                   document.querySelector(item.href)?.scrollIntoView({ behavior: "smooth" });
                 }}
-                className={`flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-lg transition-all duration-200 ${
+                className={`relative flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-lg transition-colors duration-200 ${
                   isActive
                     ? "text-primary"
                     : "text-muted-foreground"
@@ -217,10 +211,10 @@ export function Navbar({ theme, toggleTheme }: { theme: "dark" | "light"; toggle
                   <motion.div
                     layoutId="bottomNavIndicator"
                     className="absolute bottom-0 w-8 h-0.5 rounded-full bg-primary"
-                    transition={{ type: "spring", stiffness: 500, damping: 30 }}
+                    transition={SPRING_INDICATOR}
                   />
                 )}
-              </a>
+              </motion.a>
             );
           })}
         </div>
@@ -232,7 +226,7 @@ export function Navbar({ theme, toggleTheme }: { theme: "dark" | "light"; toggle
             className="fixed inset-0 z-[100] bg-background/80 backdrop-blur-sm flex items-start justify-center pt-[20vh]"
             onClick={() => setCmdOpen(false)}>
             <motion.div initial={{ opacity: 0, y: -20, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -20, scale: 0.95 }}
-              transition={{ duration: 0.2 }} className="w-full max-w-md mx-4 terminal-window" onClick={(e) => e.stopPropagation()}
+              transition={{ duration: DUR.micro }} className="w-full max-w-md mx-4 terminal-window" onClick={(e) => e.stopPropagation()}
               ref={cmdTrapRef} role="dialog" aria-modal="true" aria-label="Command palette">
               <div className="terminal-header">
                 <div className="terminal-dot terminal-dot-red" /><div className="terminal-dot terminal-dot-yellow" /><div className="terminal-dot terminal-dot-green" />
@@ -254,11 +248,11 @@ export function Navbar({ theme, toggleTheme }: { theme: "dark" | "light"; toggle
                   <p className="px-3 py-4 text-sm font-mono text-muted-foreground text-center">No results found</p>
                 )}
                 {filtered.map((item) => (
-                  <button key={item.label} onClick={() => handlePaletteClick(item)}
+                  <motion.button whileTap={{ scale: 0.97 }} key={item.label} onClick={() => handlePaletteClick(item)}
                     className="w-full flex items-center justify-between px-3 py-2.5 rounded text-sm font-mono text-foreground hover:bg-primary/10 hover:text-primary transition-colors text-left">
                     <span><span className="text-terminal-green mr-2">❯</span>{item.label}</span>
                     <kbd className="text-[10px] text-muted-foreground border border-border rounded px-1.5 py-0.5">{item.key}</kbd>
-                  </button>
+                  </motion.button>
                 ))}
               </div>
             </motion.div>

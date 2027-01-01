@@ -2,7 +2,8 @@ import { useState } from "react";
 import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
 import { GitBranch } from "lucide-react";
 import { Section, SectionHeading } from "./Section";
-import { EXPERIENCE, BRANCH_COLORS, fadeUp } from "@/data/portfolio";
+import { EXPERIENCE, BRANCH_COLORS } from "@/data/portfolio";
+import { fadeUp } from "@/lib/motion";
 import { useRef } from "react";
 import {
   Tooltip,

@@ -1,7 +1,8 @@
 import { useRef } from "react";
 import { motion, useInView as useMotionInView, useScroll, useTransform } from "framer-motion";
 import { Section, SectionHeading } from "./Section";
-import { PROFILE, EDUCATION, fadeUp } from "@/data/portfolio";
+import { PROFILE, EDUCATION } from "@/data/portfolio";
+import { fadeUp } from "@/lib/motion";
 import { useCountUp } from "@/hooks/useCountUp";
 import { GitHubHeatmap } from "./GitHubHeatmap";
 
