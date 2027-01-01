@@ -19,7 +19,7 @@ export function AnimatedWords({ text, className, delay = 0 }: {
         <motion.span
           key={i}
           aria-hidden
-          className={`inline-block will-change-transform ${className ?? ""}`}
+          className={`inline-block ${className ?? ""}`}
           initial={{ opacity: 0, y: "0.45em", rotate: 2 }}
           animate={{ opacity: 1, y: 0, rotate: 0 }}
           transition={{ duration: 0.85, delay: delay + i * 0.09, ease: EASE }}

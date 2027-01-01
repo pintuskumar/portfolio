@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
@@ -8,6 +9,24 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import Index from "./pages/Index.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import ProjectCaseStudy from "./pages/ProjectCaseStudy.tsx";
+
+function PageVisibilityMotionGate() {
+  useEffect(() => {
+    const root = document.documentElement;
+    const syncVisibility = () => {
+      root.dataset.motionPaused = document.hidden ? "true" : "false";
+    };
+
+    syncVisibility();
+    document.addEventListener("visibilitychange", syncVisibility);
+    return () => {
+      document.removeEventListener("visibilitychange", syncVisibility);
+      delete root.dataset.motionPaused;
+    };
+  }, []);
+
+  return null;
+}
 
 const queryClient = new QueryClient();
 
@@ -34,6 +53,7 @@ function AnimatedRoutes() {
 
 const App = () => (
   <MotionConfig reducedMotion="user">
+    <PageVisibilityMotionGate />
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <Toaster />

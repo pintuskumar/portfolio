@@ -11,40 +11,22 @@ const FOOTER_COMMANDS = [
 ];
 
 export function Footer() {
-  const [hoveredCmd, setHoveredCmd] = useState<number | null>(null);
+  const [activeCmd, setActiveCmd] = useState<number | null>(null);
 
   return (
     <>
       {/* SVG Wave Divider */}
       <div className="relative w-full overflow-hidden h-16 -mb-1">
         <svg className="absolute bottom-0 w-full" viewBox="0 0 1440 64" preserveAspectRatio="none" fill="none">
-          <motion.path
+          <path
             d="M0,32 C360,64 720,0 1080,32 C1260,48 1380,16 1440,32 L1440,64 L0,64 Z"
             fill="hsl(var(--border))"
             fillOpacity="0.3"
-            initial={{ d: "M0,32 C360,64 720,0 1080,32 C1260,48 1380,16 1440,32 L1440,64 L0,64 Z" }}
-            animate={{
-              d: [
-                "M0,32 C360,64 720,0 1080,32 C1260,48 1380,16 1440,32 L1440,64 L0,64 Z",
-                "M0,40 C360,10 720,50 1080,20 C1260,35 1380,45 1440,30 L1440,64 L0,64 Z",
-                "M0,32 C360,64 720,0 1080,32 C1260,48 1380,16 1440,32 L1440,64 L0,64 Z",
-              ],
-            }}
-            transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
           />
-          <motion.path
+          <path
             d="M0,40 C480,10 960,50 1440,30 L1440,64 L0,64 Z"
             fill="hsl(var(--border))"
             fillOpacity="0.15"
-            initial={{ d: "M0,40 C480,10 960,50 1440,30 L1440,64 L0,64 Z" }}
-            animate={{
-              d: [
-                "M0,40 C480,10 960,50 1440,30 L1440,64 L0,64 Z",
-                "M0,28 C480,55 960,15 1440,42 L1440,64 L0,64 Z",
-                "M0,40 C480,10 960,50 1440,30 L1440,64 L0,64 Z",
-              ],
-            }}
-            transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
           />
         </svg>
       </div>
@@ -93,14 +75,27 @@ export function Footer() {
           </div>
           <div className="flex items-center justify-center gap-5 mt-5 font-mono text-[10px] text-muted-foreground/70">
             {FOOTER_COMMANDS.map((fc, i) => (
-              <div key={i} className="relative"
-                onMouseEnter={() => setHoveredCmd(i)}
-                onMouseLeave={() => setHoveredCmd(null)}>
-                <span className="cursor-default hover:text-primary transition-colors duration-500">
+              <div
+                key={i}
+                className="relative"
+                onMouseEnter={() => setActiveCmd(i)}
+                onMouseLeave={() => setActiveCmd(null)}
+              >
+                <button
+                  type="button"
+                  onFocus={() => setActiveCmd(i)}
+                  onBlur={() => setActiveCmd(null)}
+                  onClick={() => setActiveCmd(i)}
+                  aria-expanded={activeCmd === i}
+                  aria-describedby={activeCmd === i ? `footer-command-${i}` : undefined}
+                  className="cursor-default hover:text-primary focus-visible:text-primary transition-colors duration-500"
+                >
                   <span className="text-primary/60">$</span> {fc.cmd}
-                </span>
-                {hoveredCmd === i && (
+                </button>
+                {activeCmd === i && (
                   <motion.div
+                    id={`footer-command-${i}`}
+                    role="tooltip"
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
                     className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-1.5 rounded bg-card border border-primary/30 whitespace-nowrap text-[10px] text-foreground shadow-lg z-10"

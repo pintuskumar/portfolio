@@ -12,9 +12,9 @@ export function CursorCompanion() {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const isCoarse = window.matchMedia("(pointer: coarse)").matches;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (isCoarse || reduced) return;
+    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (!finePointer.matches || reducedMotion.matches) return;
     setEnabled(true);
 
     let mouseX = -100, mouseY = -100;
@@ -44,11 +44,19 @@ export function CursorCompanion() {
       }
       raf = requestAnimationFrame(tick);
     };
-    raf = requestAnimationFrame(tick);
+    const syncVisibility = () => {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      if (!document.hidden) raf = requestAnimationFrame(tick);
+    };
+
+    syncVisibility();
     window.addEventListener("mousemove", onMove, { passive: true });
+    document.addEventListener("visibilitychange", syncVisibility);
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("mousemove", onMove);
+      document.removeEventListener("visibilitychange", syncVisibility);
     };
   }, []);
 

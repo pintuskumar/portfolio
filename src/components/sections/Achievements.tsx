@@ -47,12 +47,11 @@ export function Achievements() {
                     <div className="text-foreground font-medium truncate">{ach.title}</div>
                     <div className="text-muted-foreground text-[10px]">{ach.issuer} · {ach.year}</div>
                   </div>
-                  {/* Verified badge on hover */}
-                  <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-x-2 group-hover:translate-x-0">
-                    <BadgeCheck size={12} className="text-terminal-green" />
-                    <span className="text-[9px] text-terminal-green font-semibold">Verified</span>
+                  <div className="flex items-center gap-1 text-terminal-green/80">
+                    <BadgeCheck size={12} />
+                    <span className="text-[9px] font-semibold">Verified</span>
                   </div>
-                  <span className="text-muted-foreground/40 text-[10px] flex-shrink-0 group-hover:hidden">{ach.file}</span>
+                  <span className="text-muted-foreground/40 text-[9px] flex-shrink-0">{ach.file}</span>
                 </motion.div>
               ))}
             </div>

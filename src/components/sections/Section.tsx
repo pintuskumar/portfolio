@@ -41,17 +41,21 @@ export function Section({ children, id, className = "" }: { children: React.Reac
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
-    if (typeof IntersectionObserver === "undefined") {
-      el.classList.add("in-view");
-      return;
-    }
+    if (!el || typeof IntersectionObserver === "undefined") return;
+
+    const rect = el.getBoundingClientRect();
+    let hasRevealed = rect.top < window.innerHeight * 0.9 && rect.bottom > 0;
+    if (hasRevealed) el.classList.add("in-view", "is-visible");
+    el.classList.add("reveal-ready");
+
     const io = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting) {
-            (entry.target as HTMLElement).classList.add("in-view");
-            io.unobserve(entry.target);
+          const target = entry.target as HTMLElement;
+          target.classList.toggle("is-visible", entry.isIntersecting);
+          if (entry.isIntersecting && !hasRevealed) {
+            hasRevealed = true;
+            target.classList.add("in-view");
           }
         }
       },
@@ -65,7 +69,7 @@ export function Section({ children, id, className = "" }: { children: React.Reac
     <section
       ref={ref}
       id={id}
-      className={`reveal-on-scroll py-20 md:py-28 px-4 md:px-6 scroll-mt-20 ${className}`}
+      className={`reveal-on-scroll content-auto py-20 md:py-28 px-4 md:px-6 scroll-mt-20 ${className}`}
     >
       {children}
     </section>

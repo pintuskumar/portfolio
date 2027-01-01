@@ -1,12 +1,17 @@
-import { useState, useEffect, useCallback } from "react";
-import { motion } from "framer-motion";
+import { useState, useEffect, useCallback, useRef } from "react";
+import { motion, useInView, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import useEmblaCarousel from "embla-carousel-react";
 import { Section, SectionHeading } from "./Section";
 import { TESTIMONIALS } from "@/data/portfolio";
 import { Reveal } from "@/components/motion/Reveal";
+import { EASE } from "@/lib/motion";
 
 export function Testimonials() {
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const isInView = useInView(viewportRef, { amount: 0.1 });
+  const reduced = useReducedMotion();
+  const [pageVisible, setPageVisible] = useState(() => typeof document === "undefined" || !document.hidden);
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true, align: "start", slidesToScroll: 1 });
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
@@ -23,21 +28,27 @@ export function Testimonials() {
   }, [emblaApi]);
 
   useEffect(() => {
-    if (!emblaApi || isPaused) return;
-    const id = setInterval(() => emblaApi.scrollNext(), 5000);
-    return () => clearInterval(id);
-  }, [emblaApi, isPaused]);
+    const syncVisibility = () => setPageVisible(!document.hidden);
+    document.addEventListener("visibilitychange", syncVisibility);
+    return () => document.removeEventListener("visibilitychange", syncVisibility);
+  }, []);
 
   useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement)?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA") return;
-      if (e.key === "ArrowLeft") { e.preventDefault(); scrollPrev(); }
-      if (e.key === "ArrowRight") { e.preventDefault(); scrollNext(); }
-    };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, [scrollPrev, scrollNext]);
+    if (!emblaApi || isPaused || !isInView || !pageVisible || reduced) return;
+    const id = setInterval(() => emblaApi.scrollNext(), 5000);
+    return () => clearInterval(id);
+  }, [emblaApi, isPaused, isInView, pageVisible, reduced]);
+
+  const handleCarouselKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      scrollPrev();
+    }
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      scrollNext();
+    }
+  };
 
   return (
     <Section id="testimonials">
@@ -50,7 +61,17 @@ export function Testimonials() {
           meta="cat reviews.log"
         />
 
-        <div className="relative" onMouseEnter={() => setIsPaused(true)} onMouseLeave={() => setIsPaused(false)}>
+        <div
+          ref={viewportRef}
+          className="relative"
+          tabIndex={0}
+          aria-label="Testimonials carousel"
+          onKeyDown={handleCarouselKeyDown}
+          onFocusCapture={() => setIsPaused(true)}
+          onBlurCapture={() => setIsPaused(false)}
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+        >
           <div ref={emblaRef} className="overflow-hidden">
             <div className="flex -ml-4">
               {TESTIMONIALS.map((t, i) => (
@@ -74,11 +95,11 @@ export function Testimonials() {
                             {t.avatar}
                           </div>
                         </div>
-                        {selectedIndex === i && (
+                        {selectedIndex === i && isInView && pageVisible && !reduced && (
                           <motion.div
-                            className="absolute inset-0 rounded-full"
-                            animate={{ boxShadow: ["0 0 0 0 hsl(var(--primary) / 0.3)", "0 0 0 6px hsl(var(--primary) / 0)", "0 0 0 0 hsl(var(--primary) / 0)"] }}
-                            transition={{ duration: 2, repeat: Infinity }}
+                            className="absolute inset-0 rounded-full border border-primary/30"
+                            animate={{ scale: [1, 1.25], opacity: [0.5, 0] }}
+                            transition={{ duration: 2, repeat: Infinity, ease: EASE }}
                           />
                         )}
                       </div>

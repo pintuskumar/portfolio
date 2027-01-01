@@ -483,9 +483,30 @@ html {
   pointer-events: none;
   opacity: 0.06;
   mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-repeat: repeat;
-  background-size: 180px 180px;
+  background-size: 220px 220px;
+}
+
+/* MotionValue-driven cursor glow. Pointer updates change only transform. */
+.cursor-glow-anchor {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.cursor-glow {
+  position: absolute;
+  width: 600px;
+  height: 600px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, hsl(var(--primary) / 0.04), transparent 40%);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .cursor-glow-anchor { display: block; }
 }
 
 /* ─── Gradient orb for hero (gold) ───────────────────────────────── */
@@ -495,14 +516,25 @@ html {
   66% { transform: translate(-20px, 15px) scale(0.95); }
 }
 
+.hero-orb-shell {
+  width: clamp(320px, 65vw, 640px);
+  height: clamp(320px, 65vw, 640px);
+}
 .hero-orb {
-  position: absolute;
-  width: 720px;
-  height: 720px;
+  width: 100%;
+  height: 100%;
   border-radius: 50%;
   background: radial-gradient(circle, hsl(43 56% 54% / 0.18) 0%, hsl(41 76% 75% / 0.07) 38%, transparent 72%);
-  filter: blur(90px);
+  filter: blur(64px);
   animation: orb-float 28s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .motion-region[data-motion-active="true"] .hero-orb {
+    will-change: transform;
+  }
+}
+html[data-motion-paused="true"] .hero-orb {
+  will-change: auto !important;
 }
 
 /* ─── Editorial luxury utilities ──────────────────────────────────── */
@@ -579,10 +611,12 @@ html {
   letter-spacing: 0.02em;
   transition: color 0.5s ease, border-color 0.5s ease, background 0.5s ease;
 }
-.chip-hairline:hover {
-  color: hsl(var(--primary));
-  border-color: hsl(var(--primary) / 0.6);
-  background: hsl(var(--primary) / 0.04);
+@media (hover: hover) and (pointer: fine) {
+  .chip-hairline:hover {
+    color: hsl(var(--primary));
+    border-color: hsl(var(--primary) / 0.6);
+    background: hsl(var(--primary) / 0.04);
+  }
 }
 
 /* Slow gold underline reveal — for editorial card titles */
@@ -730,23 +764,43 @@ html {
   animation: fade-up 0.8s ease-out forwards;
 }
 
-/* IntersectionObserver-driven section reveal (replaces motion.section) */
+/* IntersectionObserver-enhanced section reveal. Content stays visible without JS. */
 .reveal-on-scroll {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal-on-scroll.reveal-ready:not(.in-view) {
   opacity: 0;
   transform: translateY(40px);
-  transition: opacity 0.6s ease-out, transform 0.6s ease-out;
-  will-change: opacity, transform;
 }
 .reveal-on-scroll.in-view {
   opacity: 1;
   transform: translateY(0);
 }
+.content-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}
 @media (prefers-reduced-motion: reduce) {
-  .reveal-on-scroll {
+  .reveal-on-scroll,
+  .reveal-on-scroll.reveal-ready:not(.in-view) {
     opacity: 1;
     transform: none;
     transition: none;
   }
+}
+
+html[data-motion-paused="true"] *,
+html[data-motion-paused="true"] *::before,
+html[data-motion-paused="true"] *::after,
+.motion-region[data-motion-active="false"] *,
+.motion-region[data-motion-active="false"] *::before,
+.motion-region[data-motion-active="false"] *::after,
+.reveal-on-scroll.reveal-ready:not(.is-visible) *,
+.reveal-on-scroll.reveal-ready:not(.is-visible) *::before,
+.reveal-on-scroll.reveal-ready:not(.is-visible) *::after {
+  animation-play-state: paused !important;
 }
 
 /* Matrix rain column animation (CSS only, replaces per-element framer-motion) */
@@ -1097,11 +1151,13 @@ html {
 .ken-burns { overflow: hidden; }
 .ken-burns > * {
   transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
 }
-.group:hover .ken-burns > *,
-.ken-burns:hover > * {
-  transform: scale(1.04);
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .ken-burns > *,
+  .ken-burns:hover > * {
+    transform: scale(1.04);
+    will-change: transform;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .ken-burns > * { transition: none; transform: none !important; }

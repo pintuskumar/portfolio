@@ -1,12 +1,12 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Code, Star, ExternalLink, Github, Filter, ArrowUpRight, BookOpen } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Section, SectionHeading } from "./Section";
 import { PROJECTS } from "@/data/portfolio";
-import { fadeUp, SPRING_INDICATOR } from "@/lib/motion";
+import { DUR, EASE, fadeUp, SPRING_INDICATOR, viewportOnce } from "@/lib/motion";
 import { track } from "@/lib/analytics";
 import { TiltCard } from "@/components/motion/TiltCard";
 
@@ -81,6 +81,8 @@ const categoryBorderColors: Record<string, string> = {
 };
 
 export function Projects() {
+  const reduced = useReducedMotion();
+  const revealedProjects = useRef(new Set<string>());
   const [activeFilter, setActiveFilter] = useState("All");
   const [selectedProject, setSelectedProject] = useState<typeof PROJECTS[0] | null>(null);
   const projectCategories = ["All", ...Array.from(new Set(PROJECTS.map(p => p.category)))];
@@ -137,7 +139,7 @@ export function Projects() {
                   initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 8 }}
-                  transition={{ duration: 0.7, delay: Math.min(i * 0.08, 0.4), ease: [0.22, 1, 0.36, 1] }}
+                  transition={{ duration: 0.7, delay: Math.min(i * 0.08, 0.4), ease: EASE }}
                   className={`${isLeadStory ? "sm:col-span-2 lg:col-span-3" : ""} cursor-pointer group`}
                   onClick={() => { track("project_card_open", { project: p.slug }); setSelectedProject(p); }}
                 >
@@ -145,13 +147,20 @@ export function Projects() {
                   <article
                     className={`h-full border border-border/80 rounded-lg bg-card flex flex-col overflow-hidden transition-[border-color,box-shadow] duration-700 ease-out hover:border-primary/40 hover:shadow-[0_0_60px_hsl(var(--primary)/0.08),0_20px_60px_-20px_hsl(0_0%_0%/0.6)] ${isLeadStory ? "md:flex-row" : ""}`}
                   >
-                    <div className={`relative ken-burns ${isLeadStory ? "md:w-2/5 min-h-[220px]" : "h-28"} bg-gradient-to-br from-secondary to-muted`}>
+                    <motion.div
+                      className={`relative ken-burns ${isLeadStory ? "md:w-2/5 min-h-[220px]" : "h-28"} bg-gradient-to-br from-secondary to-muted`}
+                      initial={reduced || revealedProjects.current.has(p.slug) ? false : { opacity: 0, clipPath: "inset(0 0 100% 0)" }}
+                      whileInView={{ opacity: 1, clipPath: "inset(0 0 0% 0)" }}
+                      viewport={viewportOnce}
+                      onViewportEnter={() => revealedProjects.current.add(p.slug)}
+                      transition={{ duration: reduced ? 0 : DUR.enter, ease: EASE }}
+                    >
                       <div className="absolute inset-0 dot-grid opacity-40" />
                       <div className="absolute bottom-3 left-4 flex items-center gap-2 font-mono text-[10px] tracking-[0.18em] uppercase text-muted-foreground/70">
                         <span className="w-1.5 h-1.5 rounded-full bg-primary/60" />
                         {p.category}
                       </div>
-                      <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+                      <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-500">
                         <ArrowUpRight size={18} className="text-primary" />
                       </div>
                       {isLeadStory && (
@@ -159,7 +168,7 @@ export function Projects() {
                           Lead story
                         </div>
                       )}
-                    </div>
+                    </motion.div>
 
                     <div className={`hairline-gold ${isLeadStory ? "hidden md:block md:w-px md:h-auto" : ""}`}
                       style={isLeadStory ? { background: "linear-gradient(to bottom, transparent, hsl(var(--primary)/0.5), transparent)" } : undefined} />

@@ -1,5 +1,5 @@
-import { useState, useEffect, useCallback, useRef, lazy, Suspense } from "react";
-import { motion } from "framer-motion";
+import { useEffect, lazy, Suspense } from "react";
+import { motion, useMotionValue } from "framer-motion";
 import { pageLoad, NAV_LINKS, PROFILE } from "@/data/portfolio";
 import { useTheme } from "@/hooks/useTheme";
 import { useKonamiCode } from "@/hooks/useKonamiCode";
@@ -68,7 +68,7 @@ function SectionDotNav({ active }: { active: string }) {
           className="group relative flex items-center justify-end"
           aria-label={`Go to ${id.replace("#", "")}`}
         >
-          <span className="absolute right-5 opacity-0 group-hover:opacity-100 transition-opacity text-[10px] font-mono text-muted-foreground bg-card border border-border rounded px-2 py-0.5 whitespace-nowrap pointer-events-none">
+          <span className="absolute right-5 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity text-[10px] font-mono text-muted-foreground bg-card border border-border rounded px-2 py-0.5 whitespace-nowrap pointer-events-none">
             {id.replace("#", "")}
           </span>
           <span
@@ -105,44 +105,59 @@ function LazyFallback() {
   );
 }
 
+function CursorGlow() {
+  const x = useMotionValue(-1000);
+  const y = useMotionValue(-1000);
+
+  useEffect(() => {
+    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const handlePointerMove = (event: PointerEvent) => {
+      x.set(event.clientX);
+      y.set(event.clientY);
+    };
+
+    const syncListener = () => {
+      window.removeEventListener("pointermove", handlePointerMove);
+      if (finePointer.matches && !reducedMotion.matches) {
+        window.addEventListener("pointermove", handlePointerMove, { passive: true });
+      }
+    };
+
+    syncListener();
+    finePointer.addEventListener("change", syncListener);
+    reducedMotion.addEventListener("change", syncListener);
+
+    return () => {
+      window.removeEventListener("pointermove", handlePointerMove);
+      finePointer.removeEventListener("change", syncListener);
+      reducedMotion.removeEventListener("change", syncListener);
+    };
+  }, [x, y]);
+
+  return (
+    <motion.div aria-hidden className="cursor-glow-anchor" style={{ x, y }}>
+      <div className="cursor-glow" />
+    </motion.div>
+  );
+}
+
 export default function Index() {
   const { theme, toggle } = useTheme();
   const konamiActive = useKonamiCode();
   const active = useActiveSection();
-  const [mousePos, setMousePos] = useState({ x: -1000, y: -1000 });
-  const [isTouchDevice, setIsTouchDevice] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
-  const rafRef = useRef<number | null>(null);
 
   useDynamicTitle(active);
 
   useEffect(() => {
-    setIsTouchDevice("ontouchstart" in window || navigator.maxTouchPoints > 0);
-    setReducedMotion(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     track("page_view", { page: "home" });
     // Warm up the case-study chunk after idle so navigation feels instant.
     const idle = (window as any).requestIdleCallback || ((cb: any) => setTimeout(cb, 1500));
     idle(() => {
       import("@/pages/ProjectCaseStudy").catch(() => {});
     });
-    return () => {
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    };
   }, []);
-
-  const handleMouseMove = useCallback(
-    (e: React.MouseEvent) => {
-      if (isTouchDevice || reducedMotion) return;
-      const x = e.clientX;
-      const y = e.clientY;
-      if (rafRef.current) return;
-      rafRef.current = requestAnimationFrame(() => {
-        rafRef.current = null;
-        setMousePos({ x, y });
-      });
-    },
-    [isTouchDevice, reducedMotion]
-  );
 
   const homeJsonLd = [
     {
@@ -175,23 +190,14 @@ export default function Index() {
       <LoadingScreen />
       <WordmarkIntro />
       <a href="#about" className="skip-to-content">Skip to main content</a>
+      <CursorGlow />
 
       <motion.div
         className="min-h-screen bg-background relative"
         initial="hidden"
         animate="visible"
         variants={pageLoad}
-        onMouseMove={handleMouseMove}
       >
-        {!isTouchDevice && (
-          <div
-            className="pointer-events-none fixed inset-0 z-[1] transition-opacity duration-300"
-            style={{
-              background: `radial-gradient(600px circle at ${mousePos.x}px ${mousePos.y}px, hsl(var(--primary) / 0.04), transparent 40%)`,
-            }}
-          />
-        )}
-
         <div className="page-vignette" />
         <div className="noise-overlay" />
         <ScrollProgressBar />

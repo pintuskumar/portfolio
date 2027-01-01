@@ -69,7 +69,18 @@ export function Skills() {
                   transition={{ duration: 0.3 }}
                   onMouseEnter={() => setHoveredSkill(skill.name)}
                   onMouseLeave={() => setHoveredSkill(null)}
+                  onFocus={() => setHoveredSkill(skill.name)}
+                  onBlur={() => setHoveredSkill(null)}
                   onClick={() => setExpandedSkill(expandedSkill === skill.name ? null : skill.name)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      setExpandedSkill(expandedSkill === skill.name ? null : skill.name);
+                    }
+                  }}
+                  role="button"
+                  tabIndex={0}
+                  aria-expanded={expandedSkill === skill.name}
                   className={`relative border rounded-lg p-4 text-center cursor-pointer transition-all duration-300
                     ${categoryBgColors[skill.category] || "bg-secondary border-border"}
                     ${hoveredSkill === skill.name ? "scale-105 shadow-lg" : ""}

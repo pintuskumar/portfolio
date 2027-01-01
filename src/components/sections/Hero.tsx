@@ -1,13 +1,13 @@
 import { useRef } from "react";
 import { Linkedin, Github, Download } from "lucide-react";
-import { motion, useInView as useMotionInView, useScroll, useSpring, useTransform } from "framer-motion";
+import { motion, useInView as useMotionInView, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import { HERO_COMMANDS, PROFILE } from "@/data/portfolio";
-import { useParallax } from "@/hooks/useParallax";
 import { TerminalLine } from "./TerminalLine";
 import { useCountUp } from "@/hooks/useCountUp";
 import { track } from "@/lib/analytics";
 import { Button } from "@/components/ui/button";
 import { AnimatedWords } from "@/components/motion/AnimatedWords";
+import { Magnetic } from "@/components/motion/Magnetic";
 import { EASE, SPRING_HERO_EXIT, SPRING_SOFT } from "@/lib/motion";
 
 function SocialProofBar() {
@@ -40,8 +40,13 @@ function SocialProofBar() {
 }
 
 export function Hero() {
-  const scrollY = useParallax();
+  const reduced = useReducedMotion();
+  const heroRef = useRef<HTMLElement>(null);
   const portraitRef = useRef<HTMLDivElement>(null);
+  const heroVisible = useMotionInView(heroRef, { amount: 0.05 });
+  const { scrollY: pageScrollY } = useScroll();
+  const backgroundY = useTransform(pageScrollY, (value) => value * 0.1);
+  const orbY = useTransform(pageScrollY, (value) => value * -0.15);
 
   // Spring-damped portrait parallax — page-scroll driven, not scroll listener.
   const { scrollYProgress } = useScroll({
@@ -51,22 +56,34 @@ export function Hero() {
   const portraitRaw = useTransform(scrollYProgress, [0, 1], [28, -28]);
   const portraitY = useSpring(portraitRaw, SPRING_SOFT);
   // Hero exit: content scales/fades as it scrolls away.
-  const heroRef = useRef<HTMLElement>(null);
   const { scrollYProgress: heroProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
   const heroScale = useSpring(useTransform(heroProgress, [0, 1], [1, 0.94]), SPRING_HERO_EXIT);
   const heroOpacity = useTransform(heroProgress, [0, 0.85], [1, 0.25]);
 
   return (
-    <section ref={heroRef} className="min-h-screen flex items-center justify-center relative overflow-hidden pt-24 pb-20 dot-grid">
-      <div
+    <section
+      ref={heroRef}
+      data-motion-active={heroVisible}
+      className="motion-region min-h-screen flex items-center justify-center relative overflow-hidden pt-24 pb-20 dot-grid"
+    >
+      <motion.div
+        aria-hidden
         className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,hsl(43_56%_54%/0.07),transparent_60%)]"
-        style={{ transform: `translateY(${scrollY * 0.1}px)` }}
+        style={reduced ? undefined : { y: backgroundY }}
       />
       <div
-        className="hero-orb top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
-        style={{ transform: `translate(-50%, -50%) translateY(${scrollY * -0.15}px)` }}
-      />
-      <motion.div className="relative z-10 max-w-5xl mx-auto px-4 md:px-6 w-full" style={{ scale: heroScale, opacity: heroOpacity }}>
+        aria-hidden
+        className="hero-orb-shell absolute top-1/2 left-1/2"
+        style={{ transform: "translate(-50%, -50%)" }}
+      >
+        <motion.div className="h-full w-full" style={reduced ? undefined : { y: orbY }}>
+          <div className="hero-orb" />
+        </motion.div>
+      </div>
+      <motion.div
+        className="relative z-10 max-w-5xl mx-auto px-4 md:px-6 w-full"
+        style={{ scale: reduced ? 1 : heroScale, opacity: reduced ? 1 : heroOpacity }}
+      >
         {/* Eyebrow + hairline */}
         <motion.div
           initial={{ opacity: 0, y: 8 }}
@@ -93,6 +110,13 @@ export function Hero() {
           <AnimatedWords text="precision" className="italic gradient-text" delay={0.65} />
           <span className="text-foreground/95">.</span>
         </motion.h1>
+        <motion.span
+          aria-hidden
+          className="mt-4 block h-px w-full max-w-3xl origin-left bg-gradient-to-r from-primary/80 via-primary/35 to-transparent"
+          initial={reduced ? false : { scaleX: 0, opacity: 0 }}
+          animate={{ scaleX: 1, opacity: 1 }}
+          transition={{ duration: 0.9, ease: EASE, delay: 0.85 }}
+        />
 
         <motion.p
           initial={{ opacity: 0, y: 10 }}
@@ -133,28 +157,40 @@ export function Hero() {
               variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.12, delayChildren: 3.6 } } }}
               className="flex gap-3 mt-6 flex-wrap"
             >
-              <motion.a variants={{ hidden: { opacity: 0, y: 8 }, visible: { opacity: 1, y: 0 } }}
-                href={PROFILE.linkedin} target="_blank" rel="noreferrer"
-                onClick={() => track("social_click", { network: "linkedin", surface: "hero" })}
-                className="chip-hairline" whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }}>
-                <Linkedin size={12} /> linkedin
-              </motion.a>
-              <motion.a variants={{ hidden: { opacity: 0, y: 8 }, visible: { opacity: 1, y: 0 } }}
-                href={PROFILE.github} target="_blank" rel="noreferrer"
-                onClick={() => track("social_click", { network: "github", surface: "hero" })}
-                className="chip-hairline" whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }}>
-                <Github size={12} /> github
-              </motion.a>
               <motion.div variants={{ hidden: { opacity: 0, y: 8 }, visible: { opacity: 1, y: 0 } }}>
-                <Button asChild variant="luxury" size="sm" className="h-8 px-4">
-                  <a
-                    href="https://drive.google.com/file/d/1ZiNEgeE7038a4815wQosh7-aEIdzkUlz/view?usp=drivesdk"
-                    download
-                    onClick={() => track("resume_download", { surface: "hero" })}
+                <Magnetic className="inline-flex">
+                  <motion.a
+                    href={PROFILE.linkedin} target="_blank" rel="noreferrer"
+                    onClick={() => track("social_click", { network: "linkedin", surface: "hero" })}
+                    className="chip-hairline" whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }}
                   >
-                    <Download size={12} /> resume.pdf
-                  </a>
-                </Button>
+                    <Linkedin size={12} /> linkedin
+                  </motion.a>
+                </Magnetic>
+              </motion.div>
+              <motion.div variants={{ hidden: { opacity: 0, y: 8 }, visible: { opacity: 1, y: 0 } }}>
+                <Magnetic className="inline-flex">
+                  <motion.a
+                    href={PROFILE.github} target="_blank" rel="noreferrer"
+                    onClick={() => track("social_click", { network: "github", surface: "hero" })}
+                    className="chip-hairline" whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }}
+                  >
+                    <Github size={12} /> github
+                  </motion.a>
+                </Magnetic>
+              </motion.div>
+              <motion.div variants={{ hidden: { opacity: 0, y: 8 }, visible: { opacity: 1, y: 0 } }}>
+                <Magnetic className="inline-flex">
+                  <Button asChild variant="luxury" size="sm" className="h-8 px-4">
+                    <a
+                      href="https://drive.google.com/file/d/1ZiNEgeE7038a4815wQosh7-aEIdzkUlz/view?usp=drivesdk"
+                      download
+                      onClick={() => track("resume_download", { surface: "hero" })}
+                    >
+                      <Download size={12} /> resume.pdf
+                    </a>
+                  </Button>
+                </Magnetic>
               </motion.div>
             </motion.div>
 
@@ -163,28 +199,46 @@ export function Hero() {
 
           <motion.div
             ref={portraitRef}
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1, ease: EASE, delay: 0.3 }}
             className="flex-shrink-0 order-1 md:order-2 mx-auto md:mx-0"
-            style={{ y: portraitY, willChange: "transform" }}
+            style={reduced ? undefined : { y: portraitY }}
           >
             <div className="relative">
-              <div className="editorial-frame w-44 h-44 md:w-56 md:h-56">
-                <img
-                  src={PROFILE.photo}
-                  alt={PROFILE.name}
-                  width={224}
-                  height={224}
-                  loading="eager"
-                  fetchPriority="high"
-                  decoding="async"
-                  className="w-full h-full object-cover object-top rounded-[3px]"
-                />
-              </div>
-              <div className="absolute -bottom-3 -right-3 font-mono text-[10px] text-muted-foreground bg-card border border-border rounded px-2 py-1 tracking-wider">
+              <motion.div
+                className="relative overflow-hidden"
+                initial={reduced ? false : { opacity: 0, clipPath: "inset(0 100% 0 0)" }}
+                animate={{ opacity: 1, clipPath: "inset(0 0% 0 0)" }}
+                transition={{ duration: 1, ease: EASE, delay: 0.3 }}
+              >
+                {!reduced && (
+                  <motion.span
+                    aria-hidden
+                    className="pointer-events-none absolute inset-0 z-20 bg-[linear-gradient(90deg,transparent_96%,hsl(var(--primary)/0.9)_100%)]"
+                    initial={{ x: "-100%", opacity: 1 }}
+                    animate={{ x: "0%", opacity: 0 }}
+                    transition={{ x: { duration: 1, ease: EASE, delay: 0.3 }, opacity: { duration: 0.2, delay: 1.2 } }}
+                  />
+                )}
+                <div className="editorial-frame w-44 h-44 md:w-56 md:h-56">
+                  <img
+                    src={PROFILE.photo}
+                    alt={PROFILE.name}
+                    width={224}
+                    height={224}
+                    loading="eager"
+                    fetchPriority="high"
+                    decoding="async"
+                    className="w-full h-full object-cover object-top rounded-[3px]"
+                  />
+                </div>
+              </motion.div>
+              <motion.div
+                initial={reduced ? false : { opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, ease: EASE, delay: 1.05 }}
+                className="absolute -bottom-3 -right-3 font-mono text-[10px] text-muted-foreground bg-card border border-border rounded px-2 py-1 tracking-wider"
+              >
                 status: <span className="text-terminal-green">● active</span>
-              </div>
+              </motion.div>
             </div>
           </motion.div>
         </div>
