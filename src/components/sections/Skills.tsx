@@ -85,9 +85,10 @@ export function Skills() {
                   <skill.icon size={20} className={`mx-auto mb-2 ${categoryColors[skill.category] || "text-foreground"}`} />
                   <p className="font-mono text-xs font-medium text-foreground mb-1">{skill.name}</p>
                   <div className="relative w-full h-1.5 rounded-full bg-background/50 overflow-hidden group">
-                    <motion.div className="h-full rounded-full skill-progress-shimmer"
-                      initial={{ width: 0 }}
-                      animate={isInView ? { width: `${skill.level}%` } : { width: 0 }}
+                    <motion.div className="h-full rounded-full skill-progress-shimmer origin-left"
+                      style={{ width: `${skill.level}%` }}
+                      initial={{ scaleX: 0 }}
+                      animate={isInView ? { scaleX: 1 } : { scaleX: 0 }}
                       transition={{ duration: 1, delay: i * 0.1, ease: "easeOut" }}
                     />
                     {/* Hover tooltip */}

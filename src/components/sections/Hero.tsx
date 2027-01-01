@@ -7,6 +7,8 @@ import { TerminalLine } from "./TerminalLine";
 import { useCountUp } from "@/hooks/useCountUp";
 import { track } from "@/lib/analytics";
 import { Button } from "@/components/ui/button";
+import { AnimatedWords } from "@/components/motion/AnimatedWords";
+import { EASE } from "@/lib/motion";
 
 function SocialProofBar() {
   const ref = useRef(null);
@@ -48,9 +50,14 @@ export function Hero() {
   });
   const portraitRaw = useTransform(scrollYProgress, [0, 1], [28, -28]);
   const portraitY = useSpring(portraitRaw, { stiffness: 90, damping: 22, mass: 0.6 });
+  // Hero exit: content scales/fades as it scrolls away.
+  const heroRef = useRef<HTMLElement>(null);
+  const { scrollYProgress: heroProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
+  const heroScale = useSpring(useTransform(heroProgress, [0, 1], [1, 0.94]), { stiffness: 90, damping: 24 });
+  const heroOpacity = useTransform(heroProgress, [0, 0.85], [1, 0.25]);
 
   return (
-    <section className="min-h-screen flex items-center justify-center relative overflow-hidden pt-24 pb-20 dot-grid">
+    <section ref={heroRef} className="min-h-screen flex items-center justify-center relative overflow-hidden pt-24 pb-20 dot-grid">
       <div
         className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,hsl(43_56%_54%/0.07),transparent_60%)]"
         style={{ transform: `translateY(${scrollY * 0.1}px)` }}
@@ -59,7 +66,7 @@ export function Hero() {
         className="hero-orb top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
         style={{ transform: `translate(-50%, -50%) translateY(${scrollY * -0.15}px)` }}
       />
-      <div className="relative z-10 max-w-5xl mx-auto px-4 md:px-6 w-full">
+      <motion.div className="relative z-10 max-w-5xl mx-auto px-4 md:px-6 w-full" style={{ scale: heroScale, opacity: heroOpacity }}>
         {/* Eyebrow + hairline */}
         <motion.div
           initial={{ opacity: 0, y: 8 }}
@@ -80,10 +87,10 @@ export function Hero() {
           transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
           className="font-serif text-[clamp(2.6rem,8vw,7rem)] leading-[0.95] tracking-[-0.03em] max-w-5xl hang-punct"
         >
-          <span className="gold-leaf">Full stack engineering,</span>
+          <AnimatedWords text="Full stack engineering," className="gold-leaf" delay={0.1} />
           <br />
-          <span className="italic text-foreground/95">built with </span>
-          <span className="italic gradient-text">precision</span>
+          <AnimatedWords text="built with" className="italic text-foreground/95" delay={0.45} />{" "}
+          <AnimatedWords text="precision" className="italic gradient-text" delay={0.65} />
           <span className="text-foreground/95">.</span>
         </motion.h1>
 
@@ -93,8 +100,9 @@ export function Hero() {
           transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.35 }}
           className="mt-5 max-w-2xl font-sans text-base md:text-lg text-muted-foreground leading-relaxed"
         >
-          Full Stack Developer based in India — building scalable web apps,
-          robust APIs, and performant frontends with React and Node.js.
+          Full Stack Software Developer in Andheri, Mumbai — 3.5 years building
+          scalable web apps and AI products with React, TypeScript and Node.js.
+          Hackathon winner, open to remote, hybrid and onsite roles across India.
         </motion.p>
 
         {/* Two-column: terminal + portrait */}
@@ -128,13 +136,13 @@ export function Hero() {
               <motion.a variants={{ hidden: { opacity: 0, y: 8 }, visible: { opacity: 1, y: 0 } }}
                 href={PROFILE.linkedin} target="_blank" rel="noreferrer"
                 onClick={() => track("social_click", { network: "linkedin", surface: "hero" })}
-                className="chip-hairline">
+                className="chip-hairline" whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }}>
                 <Linkedin size={12} /> linkedin
               </motion.a>
               <motion.a variants={{ hidden: { opacity: 0, y: 8 }, visible: { opacity: 1, y: 0 } }}
                 href={PROFILE.github} target="_blank" rel="noreferrer"
                 onClick={() => track("social_click", { network: "github", surface: "hero" })}
-                className="chip-hairline">
+                className="chip-hairline" whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }}>
                 <Github size={12} /> github
               </motion.a>
               <motion.div variants={{ hidden: { opacity: 0, y: 8 }, visible: { opacity: 1, y: 0 } }}>
@@ -180,7 +188,7 @@ export function Hero() {
             </div>
           </motion.div>
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 }

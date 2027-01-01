@@ -1,6 +1,13 @@
-import { useScrollProgress } from "@/hooks/useScrollProgress";
+import { motion, useScroll, useSpring } from "framer-motion";
 
 export function ScrollProgressBar() {
-  const progress = useScrollProgress();
-  return <div className="scroll-progress" style={{ width: `${progress}%` }} />;
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 26, mass: 0.4 });
+  return (
+    <motion.div
+      className="scroll-progress"
+      style={{ scaleX, transformOrigin: "0% 50%", width: "100%" }}
+      aria-hidden
+    />
+  );
 }

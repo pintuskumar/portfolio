@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Section, SectionHeading } from "./Section";
 import { PROJECTS, fadeUp } from "@/data/portfolio";
 import { track } from "@/lib/analytics";
+import { TiltCard } from "@/components/motion/TiltCard";
 
 function ProjectDetailModal({ project, open, onClose }: { project: typeof PROJECTS[0] | null; open: boolean; onClose: () => void }) {
   if (!project) return null;
@@ -68,12 +69,14 @@ const categoryGlowColors: Record<string, string> = {
   Web: "hover:shadow-[0_0_25px_hsl(var(--terminal-cyan)/0.15)]",
   Python: "hover:shadow-[0_0_25px_hsl(var(--terminal-yellow)/0.15)]",
   Data: "hover:shadow-[0_0_25px_hsl(var(--terminal-purple)/0.15)]",
+  AI: "hover:shadow-[0_0_25px_hsl(var(--primary)/0.18)]",
 };
 
 const categoryBorderColors: Record<string, string> = {
   Web: "hover:border-terminal-cyan/40",
   Python: "hover:border-terminal-yellow/40",
   Data: "hover:border-terminal-purple/40",
+  AI: "hover:border-primary/50",
 };
 
 export function Projects() {
@@ -109,12 +112,17 @@ export function Projects() {
 
         <motion.div variants={fadeUp} custom={1} className="flex flex-wrap gap-2 mb-8">
           {projectCategories.map(cat => (
-            <button key={cat} onClick={() => setActiveFilter(cat)}
-              className={`font-mono text-[11px] px-3 py-1.5 rounded border transition-all duration-200 ripple-btn ${
-                activeFilter === cat ? "border-primary text-primary bg-primary/10" : "border-border text-muted-foreground hover:text-foreground hover:border-foreground/30"
+            <motion.button key={cat} onClick={() => setActiveFilter(cat)}
+              whileHover={{ y: -1 }} whileTap={{ scale: 0.96 }}
+              className={`relative font-mono text-[11px] px-3 py-1.5 rounded border transition-colors duration-200 ripple-btn ${
+                activeFilter === cat ? "border-primary text-primary" : "border-border text-muted-foreground hover:text-foreground hover:border-foreground/30"
               }`}>
-              {cat === "All" ? <><Filter size={10} className="inline mr-1" />all</> : cat.toLowerCase()}
-            </button>
+              {activeFilter === cat && (
+                <motion.span layoutId="project-filter-pill" className="absolute inset-0 bg-primary/10 rounded"
+                  transition={{ type: "spring", stiffness: 380, damping: 32 }} />
+              )}
+              <span className="relative">{cat === "All" ? <><Filter size={10} className="inline mr-1" />all</> : cat.toLowerCase()}</span>
+            </motion.button>
           ))}
         </motion.div>
 
@@ -132,6 +140,7 @@ export function Projects() {
                   className={`${isLeadStory ? "sm:col-span-2 lg:col-span-3" : ""} cursor-pointer group`}
                   onClick={() => { track("project_card_open", { project: p.slug }); setSelectedProject(p); }}
                 >
+                  <TiltCard className="relative h-full">
                   <article
                     className={`h-full border border-border/80 rounded-lg bg-card flex flex-col overflow-hidden transition-[border-color,box-shadow] duration-700 ease-out hover:border-primary/40 hover:shadow-[0_0_60px_hsl(var(--primary)/0.08),0_20px_60px_-20px_hsl(0_0%_0%/0.6)] ${isLeadStory ? "md:flex-row" : ""}`}
                   >
@@ -218,6 +227,7 @@ export function Projects() {
                       </div>
                     </div>
                   </article>
+                  </TiltCard>
                 </motion.div>
               );
             })}
