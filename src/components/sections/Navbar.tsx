@@ -10,7 +10,7 @@ import { track } from "@/lib/analytics";
 
 const PALETTE_ITEMS = [
   ...NAV_LINKS.map(l => ({ type: "nav" as const, label: `cd ~/${l.label}`, href: l.href, key: l.key })),
-  { type: "action" as const, label: "download resume.pdf", href: "/PintuKumarCV.pdf", key: "r" },
+  { type: "action" as const, label: "download resume.pdf", href: "https://drive.google.com/file/d/1ZiNEgeE7038a4815wQosh7-aEIdzkUlz/view?usp=drivesdk", key: "r" },
   { type: "link" as const, label: "open linkedin", href: PROFILE.linkedin, key: "l" },
   { type: "link" as const, label: "open github", href: PROFILE.github, key: "g" },
 ];
@@ -182,7 +182,7 @@ export function Navbar({ theme, toggleTheme }: { theme: "dark" | "light"; toggle
                   <a href={PROFILE.github} target="_blank" rel="noreferrer"
                     onClick={() => track("social_click", { network: "github", surface: "mobile_menu" })}
                     className="flex items-center gap-2 font-mono text-xs text-muted-foreground hover:text-foreground transition-colors"><Github size={14} /> GitHub</a>
-                  <a href="/PintuKumarCV.pdf" download
+                  <a href="https://drive.google.com/file/d/1ZiNEgeE7038a4815wQosh7-aEIdzkUlz/view?usp=drivesdk" download
                     onClick={() => track("resume_download", { surface: "mobile_menu" })}
                     className="flex items-center gap-2 font-mono text-xs text-accent hover:text-accent/80 transition-colors"><Download size={14} /> Resume</a>
                 </div>

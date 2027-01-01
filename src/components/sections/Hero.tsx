@@ -140,7 +140,7 @@ export function Hero() {
               <motion.div variants={{ hidden: { opacity: 0, y: 8 }, visible: { opacity: 1, y: 0 } }}>
                 <Button asChild variant="luxury" size="sm" className="h-8 px-4">
                   <a
-                    href="/PintuKumarCV.pdf"
+                    href="https://drive.google.com/file/d/1ZiNEgeE7038a4815wQosh7-aEIdzkUlz/view?usp=drivesdk"
                     download
                     onClick={() => track("resume_download", { surface: "hero" })}
                   >

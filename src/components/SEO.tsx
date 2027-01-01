@@ -12,7 +12,7 @@ interface SEOProps {
 const SITE_NAME = "Pintu Kumar";
 const DEFAULT_TITLE = "Pintu Kumar — Full Stack Developer & Software Engineer";
 const DEFAULT_DESC =
-  "Portfolio of Pintu Kumar — Full Stack Developer building scalable web applications with React, Node.js, TypeScript, and PostgreSQL. Based in Mumbai, India.";
+  "Portfolio of Pintu Kumar — Full Stack Software Developer (3.5 years) building scalable web applications and AI products with React, TypeScript, Node.js, and PostgreSQL. Hackathon winner based in Andheri, Mumbai, India.";
 const DEFAULT_IMAGE = "/og-image.svg";
 export const SITE_URL = typeof window !== "undefined" ? window.location.origin : "";
 

@@ -76,7 +76,7 @@ export function Footer() {
                 <a href={PROFILE.github} target="_blank" rel="noreferrer"
                   onClick={() => track("social_click", { network: "github", surface: "footer" })}
                   className="font-mono text-xs text-muted-foreground hover:text-foreground transition-colors inline-flex items-center gap-2"><Github size={12} /> GitHub</a>
-                <a href="/PintuKumarCV.pdf" download
+                <a href="https://drive.google.com/file/d/1ZiNEgeE7038a4815wQosh7-aEIdzkUlz/view?usp=drivesdk" download
                   onClick={() => track("resume_download", { surface: "footer" })}
                   className="font-mono text-xs text-muted-foreground hover:text-accent transition-colors inline-flex items-center gap-2"><Download size={12} /> Resume</a>
               </div>
