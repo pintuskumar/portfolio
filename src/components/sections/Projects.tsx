@@ -9,6 +9,7 @@ import { PROJECTS } from "@/data/portfolio";
 import { DUR, EASE, fadeUp, SPRING_INDICATOR, viewportOnce } from "@/lib/motion";
 import { track } from "@/lib/analytics";
 import { TiltCard } from "@/components/motion/TiltCard";
+import { ProjectArt } from "@/components/motion/ProjectArt";
 
 function ProjectDetailModal({ project, open, onClose }: { project: typeof PROJECTS[0] | null; open: boolean; onClose: () => void }) {
   if (!project) return null;
@@ -94,7 +95,7 @@ function ProjectMedia({
   return (
     <motion.div
       ref={ref}
-      className={`relative overflow-hidden ${isLeadStory ? "min-h-[220px] md:w-2/5" : "h-28"} bg-gradient-to-br from-secondary to-muted`}
+      className={`relative overflow-hidden ${isLeadStory ? "min-h-[260px] md:w-2/5" : "h-44"} bg-gradient-to-br from-secondary to-muted`}
       initial={reduced || revealed ? false : { opacity: 0, clipPath: "inset(0 0 100% 0)" }}
       whileInView={{ opacity: 1, clipPath: "inset(0 0 0% 0)" }}
       viewport={viewportOnce}
@@ -107,6 +108,7 @@ function ProjectMedia({
         style={{ y: reduced ? 0 : mediaY }}
       >
         <div className="dot-grid absolute inset-0 opacity-40" />
+        <ProjectArt slug={project.slug} />
       </motion.div>
       <motion.span
         aria-hidden="true"
